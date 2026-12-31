@@ -15,6 +15,7 @@ internal static class ClientConverter
     {
         string game = Path.GetFullPath(Arg(args, "--game") ?? throw new ArgumentException("--game is required"));
         bool apply = args.Contains("--apply", StringComparer.OrdinalIgnoreCase);
+        bool planOnly = args.Contains("--plan-only", StringComparer.OrdinalIgnoreCase);
         string direction = (Arg(args, "--direction") ?? "cn-to-os").ToLowerInvariant();
         if (direction is not ("cn-to-os" or "os-to-cn")) throw new ArgumentException("--direction must be cn-to-os or os-to-cn");
         bool toGlobal = direction == "cn-to-os";
@@ -23,36 +24,34 @@ internal static class ClientConverter
         string targetData = toGlobal ? "GenshinImpact_Data" : "YuanShen_Data";
         string cache = Path.GetFullPath(Arg(args, "--cache") ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Fluent.RRA.Air", "game-profiles", "client-diff", "genshin", direction == "cn-to-os" ? "cn-to-os" : "os-to-cn"));
-        Directory.CreateDirectory(cache);
         if (!File.Exists(Path.Combine(game, sourceLayout)) || !Directory.Exists(Path.Combine(game, sourceData)))
             throw new InvalidOperationException($"转换要求当前为 {sourceLayout} + {sourceData}；拒绝在其他布局上执行。");
         if (apply && new[] { "YuanShen", "GenshinImpact" }.Any(n => System.Diagnostics.Process.GetProcessesByName(n).Length > 0))
             throw new InvalidOperationException("游戏仍在运行，不能提交转换。");
-        var client = new OfficialMetadataClient();
-        (BranchCredentials cnBranch, SophonBuild cnBuild) cnInfo;
-        (BranchCredentials osBranch, SophonBuild osBuild) osInfo;
+        string installedVersion = ReadInstalledVersion(game);
+        using var client = new OfficialMetadataClient();
+        SophonBuild cnBuild, osBuild;
         try
         {
-            cnInfo = await client.GetBuildWithDescriptorsAsync("cn", "main").ConfigureAwait(false);
-            osInfo = await client.GetBuildWithDescriptorsAsync("os", "main").ConfigureAwait(false);
+            // Always resolve the official builds for the installed version instead of
+            // the current main tag. Conversion therefore follows the local client
+            // across game updates and also works for older still-published tags.
+            cnBuild = await client.GetBuildForTagAsync("cn", installedVersion).ConfigureAwait(false);
+            osBuild = await client.GetBuildForTagAsync("os", installedVersion).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or TimeoutException)
         {
             throw new InvalidOperationException("无法连接官方 HoYoPlay/Sophon 资源接口。官方国际服 CDN（如 autopatchhk.yuanshen.com）在部分地区需要 VPN/代理；请确认 VPN 已连接并使用 Windows 系统代理模式后重试。未修改整个游戏客户端。原有内部错误：" + ex.Message, ex);
         }
-        var (cnBranch, cnBuild) = cnInfo; var (osBranch, osBuild) = osInfo;
-        string installedVersion = ReadInstalledVersion(game);
-        if (!cnBuild.Tag.Equals(osBuild.Tag, StringComparison.Ordinal))
-            throw new InvalidOperationException($"官方 CN/Global 主分支版本不一致：cn={cnBuild.Tag}, os={osBuild.Tag}；拒绝混用差异块。");
-        if (!installedVersion.Equals(sourceBuildTag(toGlobal, cnBuild.Tag, osBuild.Tag), StringComparison.Ordinal))
-            throw new InvalidOperationException($"本地客户端版本 {installedVersion} 与官方 {sourceLayout} 主分支版本 {cnBuild.Tag} 不一致；" +
-                "请先用官方启动器恢复到同版本官服，再执行渠道转换，不能把新版差异块覆盖到旧客户端。");
+        if (!cnBuild.Tag.Equals(osBuild.Tag, StringComparison.Ordinal) ||
+            !installedVersion.Equals(cnBuild.Tag, StringComparison.Ordinal) ||
+            !installedVersion.Equals(osBuild.Tag, StringComparison.Ordinal))
+            throw new InvalidOperationException($"本地客户端版本 {installedVersion} 与官方 CN/Global 返回版本不一致：cn={cnBuild.Tag}, os={osBuild.Tag}；拒绝混用差异块。");
         SophonBuild sourceBuild = toGlobal ? cnBuild : osBuild, targetBuild = toGlobal ? osBuild : cnBuild;
         using var http = new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false, UseProxy = true, UseCookies = false }) { Timeout = TimeSpan.FromMinutes(5) };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("Fluent.RRA.Air/0.1.0 client-profile-converter");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("Fluent.RRA.Air/0.1.1 client-profile-converter");
         ParsedManifest cnManifest = await ReadManifestAsync(client, http, "cn", cnBuild).ConfigureAwait(false);
         ParsedManifest osManifest = await ReadManifestAsync(client, http, "os", osBuild).ConfigureAwait(false);
-        client.Dispose();
         string Key(string n) { int slash = n.IndexOf('/'); return slash >= 0 ? n[(slash + 1)..] : n; }
         var sourceManifest = toGlobal ? cnManifest : osManifest;
         var destinationManifest = toGlobal ? osManifest : cnManifest;
@@ -75,6 +74,14 @@ internal static class ClientConverter
             }
         }
         foreach (var old in sourceManifest.Assets) if (!destinationManifest.Assets.Any(t => Key(t.Name).Equals(Key(old.Name), StringComparison.OrdinalIgnoreCase))) backups.Add(old);
+        if (planOnly)
+        {
+            double compressedMiB = needed.Values.Sum(c => c.CompressedSize) / 1048576.0;
+            Console.Error.WriteLine($"Plan-only complete: local version={installedVersion}; CN={cnManifest.Assets.Length} assets, Global={osManifest.Assets.Length}; direction={direction}; add={adds.Count}, replace={replaces.Count}, backup={backups.Count}, chunks={needed.Count}, compressedMiB={compressedMiB:0.00}");
+            if (json) Console.WriteLine(JsonSerializer.Serialize(new { version = installedVersion, cn = cnBuild.BuildId, os = osBuild.BuildId, direction, addCount = adds.Count, replaceCount = replaces.Count, backupCount = backups.Count, chunkCount = needed.Count, compressedMiB, staged = 0, applied = false, planned = true }));
+            return 0;
+        }
+        Directory.CreateDirectory(cache);
         string chunksDir = Path.Combine(cache, "chunks"); Directory.CreateDirectory(chunksDir);
         string targetRoot = Path.Combine(cache, "target"); Directory.CreateDirectory(targetRoot);
         Console.Error.WriteLine($"Official client manifests: version={cnBuild.Tag}; CN={cnManifest.Assets.Length} assets, Global={osManifest.Assets.Length}; direction={direction}; add={adds.Count}, replace={replaces.Count}, backup={backups.Count}, chunks={needed.Count}, compressedMiB={needed.Values.Sum(c => c.CompressedSize) / 1048576.0:0.00}");

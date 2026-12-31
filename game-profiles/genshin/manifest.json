@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "id": "genshin-impact-pc",
-  "revision": "2026.12.29.r5",
+  "revision": "2027.01.01.r1",
   "regions": {
     "official": {
       "label": "官服",
@@ -49,8 +49,8 @@
         "mode": "client-diff",
         "available": true,
         "planner": "official-sophon-main-v1",
-        "versionPolicy": "detect-installed-and-require-equal-official-tag",
-        "reason": "官方 Sophon 动态版本：校验本地版本与官方 CN/Global 主分支一致后生成差异计划，支持进度与回滚。"
+        "versionPolicy": "resolve-official-build-by-installed-tag",
+        "reason": "官方 Sophon 动态版本：按本地已安装版本读取官方 CN/Global 同版本清单并生成差异计划，支持进度与回滚；不要求跟随当前主分支版本。"
       },
       "branches": [
         { "id": "global-official-default", "label": "Official · Default", "channel": 1, "subChannel": 0, "cps": "mihoyo", "selectable": true, "conversionReady": true }

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.1.0-38bdf8?style=flat-square" alt="Version v0.1.0">
+  <img src="https://img.shields.io/badge/version-v0.1.1-38bdf8?style=flat-square" alt="Version v0.1.1">
   <img src="https://img.shields.io/badge/platform-Windows%2010%202004%2B%20%C2%B7%20x64-2563eb?style=flat-square&logo=windows11&logoColor=white" alt="Windows 10 2004+ x64">
   <img src="https://img.shields.io/badge/UI-WinUI%203%20%C2%B7%20Windows%20App%20SDK%202.7.2-6366f1?style=flat-square" alt="WinUI 3 · Windows App SDK 2.7.2">
   <img src="https://img.shields.io/badge/.NET-10%20self--contained-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET 10 self-contained">
@@ -20,7 +20,7 @@
 **Fluent.RRA Air** is a lightweight Genshin Impact desktop launcher for Windows 10/11 x64, sharing the visual language of Fluent.RRA. It focuses on two essentials — **launching the game** and **switching servers** — plus window mode and resolution presets in one clean, restrained interface. Its two themes are **Sakura Reverie** and **Starry Nocturne**, with Chinese, English and Japanese UI.
 
 > [!NOTE]
-> 当前版本 **v0.1.0**。这是一个从零构建的独立应用与独立仓库，只包含启动、服务器切换、分辨率与窗口、以及外观语言设置。
+> 当前版本 **v0.1.1**。这是一个从零构建的独立应用与独立仓库，只包含启动、服务器切换、分辨率与窗口、以及外观语言设置。
 
 ## ✨ 亮点 / Highlights
 
@@ -38,7 +38,7 @@
 
 ## 🖼️ 界面预览 / Gallery
 
-以下画面均取自真实的 **Fluent.RRA Air v0.1.0** 窗口（1280×720）。
+以下画面取自真实的 **Fluent.RRA Air** 窗口（v0.1.0 实机截图，界面布局与 v0.1.1 一致，1280×720）。
 
 ### 🌸 绯樱梦色 · 默认浅色
 
@@ -65,14 +65,14 @@
 
 从 **[Releases](https://github.com/CrySand/Fluent.RRA.Air/releases/latest)** 选择任一方式：
 
-- **安装器（推荐）**：运行 `Fluent.RRA.Air-Setup-v0.1.0-win-x64.exe`，按用户安装到 `%LOCALAPPDATA%\Programs\Fluent.RRA.Air`，无需管理员权限；安装器启动时不会自动打开任何 HTML 或页面。
-- **便携版**：下载 `Fluent.RRA.Air-v0.1.0-win-x64-portable.zip`，解压到可写目录后运行 `Fluent.RRA.Air.exe`。
+- **安装器（推荐）**：运行 `Fluent.RRA.Air-Setup-v0.1.1-win-x64.exe`，按用户安装到 `%LOCALAPPDATA%\Programs\Fluent.RRA.Air`，无需管理员权限；安装器启动时不会自动打开任何 HTML 或页面。
+- **便携版**：下载 `Fluent.RRA.Air-v0.1.1-win-x64-portable.zip`，解压到可写目录后运行 `Fluent.RRA.Air.exe`。
 
-> 使用说明书：[长图版](docs/assets/user-manual-v0.1.0.png) · [文字版](docs/UserManual-v0.1.0.md)
+> 使用说明书：[长图版](docs/assets/user-manual-v0.1.1.png) · [文字版](docs/UserManual-v0.1.1.md)
 
 1. 首次启动进入 **游戏参数**，点击 **选择游戏路径**，选择国服 `YuanShen.exe` 或国际服 `GenshinImpact.exe`。
 2. 应用会读取当前可执行文件与 `config.ini` 的渠道，并据此显示“当前生效”的服务器。
-3. 在 **服务器切换** 选择目标区服，点击 **转换**。国服官服与 B 服的切换是配置写入；B 服首次转换会下载并校验约 155 MiB 的官方运行库。国际服需要联网下载并校验与当前版本匹配的官方差异块，客户端体积较大，请预留足够磁盘空间与时间。
+3. 在 **服务器切换** 选择目标区服，点击 **转换**。国服官服与 B 服的切换是配置写入，不检查游戏版本；B 服首次转换会下载并校验约 155 MiB 的官方运行库。国际服会按本地已安装版本读取官方 CN / Global 同版本清单并下载校验差异块，不再要求跟随当前官方主分支版本；如果官方尚未提供该版本，会在改动任何游戏文件前说明原因并停止。客户端体积较大，请预留足够磁盘空间与时间。
 4. 在 **分辨率与窗口** 选择窗口模式；需要时打开 **指定游戏分辨率** 并选择预设或填写宽高。启动参数预览仅对下次启动生效。
 5. 回到 **主页** 点击 **启动游戏**。首次启动会按需弹出 UAC 提示以启动管理员 Helper，请核对程序路径；游戏结束或点击 **结束游戏** 后 Helper 自动退出。
 
@@ -117,7 +117,7 @@
 | **自动（保持 config.ini）** | 不修改渠道配置，后续启动完全沿用游戏自己的 `config.ini`。 |
 | **官方服（国服）** | 写入 `channel=1` / `sub_channel=1` / `cps=mihoyo`；停用目录中的 B 服运行库（`PCGameSDK.dll` 与 `BLPlatform64`）。 |
 | **B服（Bilibili）** | 写入 `channel=14` / `sub_channel=0` / `cps=bilibili`；自动下载、解压并校验官方 `PCGameSDK` 5.1.0 运行库，再安装到 `YuanShen_Data\Plugins`。 |
-| **国际服（Global）** | 通过官方 Sophon 区服清单动态生成与本地版本匹配的差异计划；下载并校验差异块，在隔离目录重建目标文件并逐文件校验，通过后才提交客户端与 `config.ini`。反向切回国服时执行同一流程的 Global→CN 方向。 |
+| **国际服（Global）** | 按本地已安装版本向官方 Sophon 查询 CN / Global 同一版本的构建与清单，动态生成差异计划；下载并校验差异块，在隔离目录重建目标文件并逐文件校验，通过后才提交客户端与 `config.ini`。不再强制绑定当前官方主分支版本；反向切回国服时执行同一流程的 Global→CN 方向。 |
 
 - 所有 `config.ini` 修改前都会在程序目录 `backups\` 生成带时间戳的备份；内容未变化时不重复改写。
 - 国服官方 / B 服切换使用事务式插件变更，失败会自动回滚。
@@ -194,4 +194,4 @@ Get-Content .\game-profiles\genshin\manifest.json -TotalCount 12
 - 界面字体使用 **MiSans Regular**，等宽日志字体使用 **Cascadia Mono**；字体文件与相关许可说明位于 `Assets\Fonts\`。
 - 游戏名称、区服清单与客户端下载内容归其各自权利人所有；本项目仅提供本地启动与客户端/渠道切换工具。
 
-<p align="center"><sub>Fluent.RRA Air · 轻量启动与转服 · v0.1.0</sub></p>
+<p align="center"><sub>Fluent.RRA Air · 轻量启动与转服 · v0.1.1</sub></p>

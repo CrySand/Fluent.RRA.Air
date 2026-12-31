@@ -8,7 +8,7 @@ internal sealed record RegionProfile(
 /// Strictly read-only official metadata client (GET only, fixed hosts, no proxy or credentials).
 /// Manifest passwords stay in memory for the getBuild query and are never serialized to output.
 /// </summary>
-internal sealed class OfficialMetadataClient
+internal sealed class OfficialMetadataClient : IDisposable
 {
     private static readonly RegionProfile[] Profiles =
     [
@@ -26,7 +26,7 @@ internal sealed class OfficialMetadataClient
 
     public OfficialMetadataClient()
     {
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("Fluent.RRA.Air/0.1.0 client-profile-converter");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("Fluent.RRA.Air/0.1.1 client-profile-converter");
         http.DefaultRequestHeaders.Accept.ParseAdd("application/json");
     }
 
@@ -57,7 +57,7 @@ internal sealed class OfficialMetadataClient
         return SummarizeBuild(region, mainOrPreDownload, build);
     }
 
-    internal async Task<(BranchCredentials Main, SophonBuild Build)> GetBuildWithDescriptorsAsync(string region, string mainOrPreDownload, CancellationToken token = default)
+    internal async Task<(BranchCredentials Main, SophonBuild Build)> GetBuildWithDescriptorsAsync(string region, string mainOrPreDownload, CancellationToken token = default, string? tagOverride = null)
     {
         var profile = GetProfile(region);
         var (game, main) = await GetBranchesAsync(region, token).ConfigureAwait(false);
@@ -68,13 +68,31 @@ internal sealed class OfficialMetadataClient
             "pre_download" => game.PreDownload ?? throw new InvalidOperationException("当前官方分支响应没有 pre_download"),
             _ => throw new ArgumentException("branch must be main or pre_download"),
         };
+        string requestedTag = string.IsNullOrWhiteSpace(tagOverride) ? branch.Tag : tagOverride.Trim();
         string uri = $"{profile.DownloaderBase}/downloader/sophon_chunk/api/getBuild" +
             $"?branch={Uri.EscapeDataString(branch.Branch)}&package_id={Uri.EscapeDataString(branch.PackageId)}" +
-            $"&password={Uri.EscapeDataString(branch.Password)}&tag={Uri.EscapeDataString(branch.Tag)}";
+            $"&password={Uri.EscapeDataString(branch.Password)}&tag={Uri.EscapeDataString(requestedTag)}";
         var envelope = await GetJsonAsync<ApiEnvelope<SophonBuild>>(uri, token).ConfigureAwait(false);
-        if (envelope.Retcode != 0 || envelope.Data is null)
-            throw new InvalidOperationException($"Sophon getBuild 返回 retcode={envelope.Retcode} message={envelope.Message}");
+        if (envelope.Retcode != 0 || envelope.Data is null || string.IsNullOrWhiteSpace(envelope.Data.Tag))
+            throw new InvalidOperationException(
+                $"官方未提供版本 {requestedTag} 的构建资料（region={region}, retcode={envelope.Retcode}, message={envelope.Message}）；未修改游戏文件。");
+        if (!envelope.Data.Tag.Equals(requestedTag, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException(
+                $"官方返回的版本 {envelope.Data.Tag} 与请求版本 {requestedTag} 不一致（region={region}）；未修改游戏文件。");
         return (main, envelope.Data);
+    }
+
+    /// <summary>
+    /// Resolve the official build for the exact version already installed on disk.
+    /// The current main-branch tag is deliberately not required, so older or
+    /// offline-updated clients can still generate a version-matched diff plan
+    /// whenever both CN and Global official endpoints still publish that tag.
+    /// </summary>
+    public async Task<SophonBuild> GetBuildForTagAsync(string region, string tag, CancellationToken token = default)
+    {
+        if (string.IsNullOrWhiteSpace(tag)) throw new ArgumentException("版本标签不能为空", nameof(tag));
+        var (_, build) = await GetBuildWithDescriptorsAsync(region, "main", token, tag.Trim()).ConfigureAwait(false);
+        return build;
     }
 
     internal static RemoteBuildSummary SummarizeBuild(string region, string kind, SophonBuild build)

@@ -124,8 +124,8 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        Title = "Fluent.RRA Air · v0.1.0";
-        TitleBarBrandText.Text = "Fluent.RRA Air · v0.1.0";
+        Title = "Fluent.RRA Air · v0.1.1";
+        TitleBarBrandText.Text = "Fluent.RRA Air · v0.1.1";
         HomeBrandSubtitle.Text = LocalizationService.T("Fluent.RRA Air · 轻量启动与转服");
         Root.RequestedTheme = ElementTheme.Light;
         Root.ActualThemeChanged += OnActualThemeChanged;
@@ -162,7 +162,7 @@ public sealed partial class MainWindow : Window
         });
         loading = false;
         UpdateLocalizedDynamicTexts();
-        AppendLog("Fluent.RRA Air v0.1.0 已就绪。");
+        AppendLog("Fluent.RRA Air v0.1.1 已就绪。");
         if (!string.IsNullOrWhiteSpace(settings.GamePath))
         {
             AppendLog("已载入游戏路径：" + settings.GamePath);
@@ -397,7 +397,7 @@ public sealed partial class MainWindow : Window
     private void UpdateLocalizedDynamicTexts()
     {
         HostStatusText.Text = LocalizationService.T("Fluent.RRA Air · 启动与转服已就绪");
-        if (!running && !startInProgress) StatusText.Text = LocalizationService.T("Fluent.RRA Air v0.1.0 · 空闲待命");
+        if (!running && !startInProgress) StatusText.Text = LocalizationService.T("Fluent.RRA Air v0.1.1 · 空闲待命");
         if (string.IsNullOrWhiteSpace(settings.GamePath)) GamePathBox.Text = LocalizationService.T("尚未选择游戏路径");
         ToolTipService.SetToolTip(BrowseButton, string.IsNullOrWhiteSpace(settings.GamePath)
             ? LocalizationService.T("选择 YuanShen.exe 或 GenshinImpact.exe")

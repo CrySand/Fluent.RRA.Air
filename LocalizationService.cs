@@ -25,7 +25,7 @@ public static class LocalizationService
         ["启动游戏"] = "Launch Game",
         ["结束游戏"] = "End Game",
         ["状态：就绪"] = "Status: Ready",
-        ["运行日志  ·  Fluent.RRA Air v0.1.0"] = "Run Log  ·  Fluent.RRA Air v0.1.0",
+        ["运行日志  ·  Fluent.RRA Air v0.1.1"] = "Run Log  ·  Fluent.RRA Air v0.1.1",
         ["管理游戏客户端与服务器切换。"] = "Manage the game client and server selection.",
         ["选择游戏路径"] = "Choose Game Path",
         ["尚未选择游戏路径"] = "No game path selected",
@@ -75,7 +75,7 @@ public static class LocalizationService
         ["状态：正在请求管理员 Air Helper…"] = "Status: Requesting the Air Helper…",
         ["状态：正在通过 Helper 启动游戏…"] = "Status: Launching the game through the Helper…",
         ["状态：启动失败，请查看日志"] = "Status: Launch failed — see the log",
-        ["Fluent.RRA Air v0.1.0 · 空闲待命"] = "Fluent.RRA Air v0.1.0 · Idle",
+        ["Fluent.RRA Air v0.1.1 · 空闲待命"] = "Fluent.RRA Air v0.1.1 · Idle",
         ["自动模式：后续启动将保持 config.ini 渠道不变。"] = "Auto mode: future launches leave the config.ini channel unchanged.",
         ["请先选择有效的游戏路径。"] = "Please choose a valid game path first.",
         ["状态：启动失败 ({0})"] = "Status: Launch failed ({0})",
@@ -113,7 +113,7 @@ public static class LocalizationService
         ["启动游戏"] = "ゲームを起動",
         ["结束游戏"] = "ゲームを終了",
         ["状态：就绪"] = "状態：準備完了",
-        ["运行日志  ·  Fluent.RRA Air v0.1.0"] = "実行ログ  ·  Fluent.RRA Air v0.1.0",
+        ["运行日志  ·  Fluent.RRA Air v0.1.1"] = "実行ログ  ·  Fluent.RRA Air v0.1.1",
         ["管理游戏客户端与服务器切换。"] = "ゲームクライアントとサーバー切替を管理します。",
         ["选择游戏路径"] = "ゲームのパスを選択",
         ["尚未选择游戏路径"] = "ゲームのパスが未選択です",
@@ -163,7 +163,7 @@ public static class LocalizationService
         ["状态：正在请求管理员 Air Helper…"] = "状態：Air Helper を要求しています…",
         ["状态：正在通过 Helper 启动游戏…"] = "状態：Helper 経由でゲームを起動しています…",
         ["状态：启动失败，请查看日志"] = "状態：起動に失敗しました。ログを確認してください",
-        ["Fluent.RRA Air v0.1.0 · 空闲待命"] = "Fluent.RRA Air v0.1.0 · 待機中",
+        ["Fluent.RRA Air v0.1.1 · 空闲待命"] = "Fluent.RRA Air v0.1.1 · 待機中",
         ["自动模式：后续启动将保持 config.ini 渠道不变。"] = "自動モード：次回以降の起動では config.ini のチャネルを変更しません。",
         ["请先选择有效的游戏路径。"] = "先に有効なゲームパスを選択してください。",
         ["状态：启动失败 ({0})"] = "状態：起動に失敗しました ({0})",
@@ -242,24 +242,21 @@ public static class LocalizationService
         SetLanguage(language);
         if (CurrentLanguage == English)
         {
-            return "Fluent.RRA Air v0.1.0\n\n" +
-                "• Lightweight launcher: start and stop the game and follow its running state.\n" +
-                "• Server switch: Auto, Official CN, Bilibili and Global. Official CN / Bilibili update the config.ini channel; Bilibili also downloads and verifies the official runtime. Global uses the official client difference conversion.\n" +
-                "• config.ini is backed up before it changes; incomplete channel changes roll back automatically; the client conversion verifies every rebuilt file before committing.\n" +
-                "• Sakura Reverie / Starry Nocturne themes, Mica, Mica Alt and Desktop Acrylic materials, and Chinese / English / Japanese UI.";
+            return "Fluent.RRA Air v0.1.1\n\n" +
+                "• Server conversion now follows the game version already installed on disk: Official CN / Bilibili switching stays version-independent, and Global ↔ CN resolves the official CN and Global builds for that exact installed version instead of requiring the current main-branch version.\n" +
+                "• If either official region does not publish that version, conversion stops with a clear reason before changing any game file.\n" +
+                "• Lightweight launcher, channel switching with automatic config.ini backup, per-file verification before commit, two themes, three materials and Chinese / English / Japanese UI.";
         }
         if (CurrentLanguage == Japanese)
         {
-            return "Fluent.RRA Air v0.1.0\n\n" +
-                "• 軽量ランチャー：ゲームの起動・終了と実行状態を表示します。\n" +
-                "• サーバー切替：自動、中国公式、Bilibili、グローバル。中国公式 / Bilibili は config.ini のチャネルを切り替え、Bilibili は公式ランタイムもダウンロードして検証します。グローバルは公式クライアント差分で変換します。\n" +
-                "• config.ini は変更前にバックアップされ、未完了のチャネル変更は自動でロールバックされます。クライアント変換は再構築した全ファイルを検証してから確定します。\n" +
-                "• 桜夢色 / 星夜闇色のテーマ、Mica・Mica Alt・デスクトップ Acrylic 素材、中国語 / 英語 / 日本語 UI。";
+            return "Fluent.RRA Air v0.1.1\n\n" +
+                "• サーバー変換は、ディスクにインストール済みのゲーム版に追従します。中国公式 / Bilibili の切替は版に依存せず、グローバル ↔ 中国公式は現在のメインブランチ版を要求せず、そのインストール版の公式 CN / Global ビルド資料を取得して差分を生成します。\n" +
+                "• どちらかの地域がその版を公開していない場合、ゲームファイルを変更する前に明確な理由で停止します。\n" +
+                "• 軽量ランチャー、config.ini の自動バックアップ付きチャネル切替、確定前の全ファイル検証、2 テーマ・3 素材・中国語 / 英語 / 日本語 UI。";
         }
-        return "Fluent.RRA Air v0.1.0\n\n" +
-            "• 轻量启动：启动、结束游戏并实时显示运行状态。\n" +
-            "• 服务器切换：自动、官方服（国服）、B 服（Bilibili）、国际服（Global）。官服与 B 服仅切换 config.ini 渠道，B 服还会下载并校验官方运行库；国际服使用官方客户端差异转换。\n" +
-            "• 修改 config.ini 前自动备份；未完成的渠道变更会自动回滚；客户端转换在提交前校验全部重建文件。\n" +
-            "• 绯樱梦色 / 星夜深色双主题，云母、云母 Alt、桌面亚克力材质，以及中文 / English / 日本語界面。";
+        return "Fluent.RRA Air v0.1.1\n\n" +
+            "• 三服转换改为按本地已安装的游戏版本处理：官服 / B 服切换不检查版本；国际服 ↔ 国服会向官方获取同一已安装版本的 CN / Global 清单，不再要求跟随当前主分支版本。\n" +
+            "• 如果官方任一地区尚未提供该版本的构建资料，会在改动任何游戏文件前说明原因并停止。\n" +
+            "• 轻量启动与结束游戏、config.ini 自动备份、客户端转换逐文件校验后提交，以及双主题、三种材质与三语界面。";
     }
 }
