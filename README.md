@@ -63,7 +63,10 @@
 
 ## 🚀 快速开始 / Quick Start
 
-从 **[Releases](https://github.com/CrySand/Fluent.RRA.Air/releases/latest)** 下载 `Fluent.RRA.Air-v0.1.0-win-x64-portable.zip`，解压到可写目录后运行 `Fluent.RRA.Air.exe`。
+从 **[Releases](https://github.com/CrySand/Fluent.RRA.Air/releases/latest)** 选择任一方式：
+
+- **安装器（推荐）**：运行 `Fluent.RRA.Air-Setup-v0.1.0-win-x64.exe`，按用户安装到 `%LOCALAPPDATA%\Programs\Fluent.RRA.Air`，无需管理员权限；安装器启动时不会自动打开任何 HTML 或页面。
+- **便携版**：下载 `Fluent.RRA.Air-v0.1.0-win-x64-portable.zip`，解压到可写目录后运行 `Fluent.RRA.Air.exe`。
 
 1. 首次启动进入 **游戏参数**，点击 **选择游戏路径**，选择国服 `YuanShen.exe` 或国际服 `GenshinImpact.exe`。
 2. 应用会读取当前可执行文件与 `config.ini` 的渠道，并据此显示“当前生效”的服务器。
@@ -178,6 +181,7 @@ Get-Content .\game-profiles\genshin\manifest.json -TotalCount 12
 | `AirMetaService\` | 官方 Sophon 客户端差异转换组件 |
 | `native\` | 最小原生 Host：启动进程、窗口/分辨率参数、`config.ini` 渠道写入与备份 |
 | `game-profiles\genshin\manifest.json` | 随包的区服与运行库资料清单基线 |
+| `installer\Fluent.RRA.Air.iss` | Inno Setup 安装器脚本（按用户安装，不包含 HTML 自动打开逻辑） |
 | `Assets\` | 字体、图标、主题背景与许可证文件 |
 | `docs\assets\` | README 横幅与真实界面截图 |
 
