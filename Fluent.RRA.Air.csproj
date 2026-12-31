@@ -1,0 +1,69 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <RootNamespace>Fluent.RRA.Air</RootNamespace>
+    <AssemblyName>Fluent.RRA.Air</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\Icons\Fluent.RRA.ico</ApplicationIcon>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <UseWinUI>true</UseWinUI>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Version>0.1.0</Version>
+    <Product>Fluent.RRA Air</Product>
+    <AssemblyTitle>Fluent.RRA Air</AssemblyTitle>
+    <DefaultItemExcludes>$(DefaultItemExcludes);AirHelper\**;AirMetaService\**;native\**;docs\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.9169" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\Fonts\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Icons\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Backdrops\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="game-profiles\genshin\manifest.json" Link="game-profiles\genshin\manifest.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Include="native\build\bin\Release\Fluent.RRA.Air.Host.dll" Link="Fluent.RRA.Air.Host.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <!-- The UAC helper is published self-contained separately; copy its runtime beside the GUI. -->
+  <Target Name="CopySelfContainedHelper" AfterTargets="Build">
+    <ItemGroup>
+      <AirHelperRuntimeFiles Include="AirHelper\publish\win-x64\**\*"
+                             Exclude="AirHelper\publish\win-x64\Fluent.RRA.Air.Host.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(AirHelperRuntimeFiles)"
+          DestinationFiles="@(AirHelperRuntimeFiles->'$(OutDir)%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="CopyMetaServicePayload" AfterTargets="Build" Condition="Exists('$(MSBuildProjectDirectory)\AirMetaService\publish\win-x64\Fluent.RRA.Air.MetaService.exe')">
+    <ItemGroup>
+      <AirMetaServicePayloadFiles Include="$(MSBuildProjectDirectory)\AirMetaService\publish\win-x64\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(AirMetaServicePayloadFiles)"
+          DestinationFiles="@(AirMetaServicePayloadFiles->'$(OutDir)MetaService\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+</Project>

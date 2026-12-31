@@ -1,0 +1,282 @@
+<Window
+    x:Class="Fluent.RRA.Air.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Fluent.RRA Air · v0.1.0">
+
+    <Grid x:Name="Root" Background="{StaticResource AppBackdropBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="36" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Image x:Name="SakuraBackdrop" Grid.RowSpan="2" Source="Assets/Backdrops/sakura-veil.png"
+               Stretch="UniformToFill" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+               IsHitTestVisible="False" Opacity="1" />
+        <Image x:Name="StarryBackdrop" Grid.RowSpan="2" Source="Assets/Backdrops/starry-veil.png"
+               Stretch="UniformToFill" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+               IsHitTestVisible="False" Opacity="0" />
+
+        <Grid x:Name="TitleBarDragRegion" Grid.Row="0" Padding="16,0" Background="Transparent">
+            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Image Source="Assets/Icons/AppIcon32.png" Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center" />
+                <TextBlock x:Name="TitleBarBrandText" Text="Fluent.RRA Air · v0.1.0" FontFamily="{StaticResource AppMediumFont}"
+                           FontSize="12" Foreground="{StaticResource AppSecondaryTextBrush}" />
+            </StackPanel>
+        </Grid>
+
+        <NavigationView x:Name="MainNavigation" Grid.Row="1" Background="Transparent"
+                        PaneDisplayMode="Left" IsPaneOpen="True" OpenPaneLength="190"
+                        CompactPaneLength="48" IsPaneToggleButtonVisible="False"
+                        IsBackButtonVisible="Collapsed" IsSettingsVisible="False"
+                        AlwaysShowHeader="False" SelectionChanged="OnNavigationSelectionChanged">
+            <NavigationView.MenuItems>
+                <NavigationViewItem x:Name="HomeNavItem" Content="主页" Tag="home">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE80F;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="ParametersNavItem" Content="游戏参数" Tag="parameters">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE9F5;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+            <NavigationView.FooterMenuItems>
+                <NavigationViewItem x:Name="SettingsNavItem" Content="设置" Tag="settings">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE713;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.FooterMenuItems>
+
+            <Grid>
+                <!-- Home stays in one screen; only the log block fills remaining height and scrolls internally. -->
+                <Grid x:Name="HomePage" Margin="30,20,34,24" RowSpacing="16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Spacing="3">
+                        <TextBlock Text="主页" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold" FontSize="32"
+                                   Foreground="{StaticResource AppTextBrush}" />
+                        <TextBlock x:Name="HomeBrandSubtitle" Text="Fluent.RRA Air · 轻量启动与转服" FontFamily="{StaticResource AppMediumFont}"
+                                   FontSize="13" Foreground="{StaticResource AppSecondaryTextBrush}" />
+                    </StackPanel>
+
+                    <Border Grid.Row="1" CornerRadius="8" Background="{StaticResource AppInfoBannerBrush}" BorderBrush="{StaticResource AppInfoBorderBrush}" BorderThickness="1" Padding="14,8">
+                        <TextBlock x:Name="HostStatusText" Text="Fluent.RRA Air · 正在准备界面…" FontFamily="{StaticResource AppMediumFont}"
+                                   FontSize="13" Foreground="{StaticResource AppInfoTextBrush}" TextWrapping="Wrap" />
+                    </Border>
+
+                    <Border Grid.Row="2" CornerRadius="10" Background="{StaticResource AppCardBrush}" BorderBrush="{StaticResource AppCardBorderBrush}"
+                            BorderThickness="1" Padding="22,18">
+                        <StackPanel Spacing="14">
+                            <TextBlock Text="启动与运行" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold" FontSize="15"
+                                       Foreground="{StaticResource AppAccentBrush}" />
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Button x:Name="StartButton" Content="启动游戏" Style="{StaticResource AccentButtonStyle}"
+                                        MinWidth="180" Height="42" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold" CornerRadius="21"
+                                        Click="OnStartClick" />
+                                <Button x:Name="StopButton" Content="结束游戏" MinWidth="148" Height="42"
+                                        IsEnabled="False" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold" CornerRadius="21"
+                                        Click="OnStopClick" />
+                            </StackPanel>
+                            <TextBlock x:Name="StatusText" Text="状态：就绪" VerticalAlignment="Center" TextWrapping="Wrap"
+                                       FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold" Foreground="{StaticResource AppTextBrush}" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Grid.Row="3" Text="运行日志  ·  Fluent.RRA Air v0.1.0" FontFamily="{StaticResource AppMediumFont}" FontSize="12"
+                               Foreground="{StaticResource AppSecondaryTextBrush}" />
+                    <Border Grid.Row="4" CornerRadius="8" Background="{StaticResource AppLogBackgroundBrush}" BorderBrush="{StaticResource AppLogBorderBrush}" BorderThickness="1" MinHeight="80">
+                        <TextBox x:Name="LogBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+                                 Background="Transparent" BorderThickness="0" Foreground="{StaticResource AppLogTextBrush}" SelectionHighlightColor="{StaticResource AppLogSelectionBrush}"
+                                 FontFamily="{StaticResource AppMonoFont}" FontSize="12" Padding="12,8"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                    </Border>
+                </Grid>
+
+                <!-- Game setup: client path and server conversion only. -->
+                <Grid x:Name="GameParametersPage" Visibility="Collapsed" Margin="30,14,34,24" RowSpacing="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="游戏参数" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold" FontSize="30"
+                                   Foreground="{StaticResource AppTextBrush}" />
+                        <TextBlock Text="管理游戏客户端与服务器切换。"
+                                   FontFamily="{StaticResource AppMediumFont}" FontSize="13"
+                                   Foreground="{StaticResource AppSecondaryTextBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <Grid Grid.Row="1" Margin="0,2,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="CurrentServerText" Text="当前生效：官服（国服）" VerticalAlignment="Center"
+                                   FontFamily="{StaticResource AppMediumFont}" FontSize="13"
+                                   Foreground="{StaticResource AppSecondaryTextBrush}" TextWrapping="Wrap" />
+                        <Button x:Name="BrowseButton" Grid.Column="1" Style="{StaticResource CapsuleActionButtonStyle}" Height="36" CornerRadius="18"
+                                Padding="16,0" Click="OnBrowseClick">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE8B7;" FontSize="16" VerticalAlignment="Center" />
+                                <TextBlock Text="选择游戏路径" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold" FontSize="14" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Margin="0,2,0,4" Spacing="12">
+                            <Border CornerRadius="10" Background="{StaticResource AppCardBrush}" BorderBrush="{StaticResource AppCardBorderBrush}"
+                                    BorderThickness="1" Padding="18,14">
+                                <Grid ColumnSpacing="14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Image Source="Assets/Icons/AppIcon128.png" Width="54" Height="54" Stretch="Uniform" VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                                        <TextBlock Text="客户端与区服" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold" FontSize="15"
+                                                   Foreground="{StaticResource AppAccentBrush}" />
+                                        <TextBox x:Name="GamePathBox" IsReadOnly="True" Background="Transparent" BorderThickness="0" Padding="0"
+                                                 FontFamily="{StaticResource AppMediumFont}" FontSize="13"
+                                                 Foreground="{StaticResource AppTextBrush}" Text="尚未选择游戏路径" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <Border CornerRadius="10" Background="{StaticResource AppCardBrush}" BorderBrush="{StaticResource AppCardBorderBrush}"
+                                    BorderThickness="1" Padding="18,14">
+                                <StackPanel Spacing="10">
+                                    <Grid ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <FontIcon Glyph="&#xE774;" FontSize="20" Foreground="{StaticResource AppAccentBrush}"
+                                                  VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                                            <TextBlock Text="服务器切换" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold" FontSize="15"
+                                                       Foreground="{StaticResource AppAccentBrush}" />
+                                            <TextBlock x:Name="ServerHintText" Text="切换服务器（官服 / B服 / 国际服）" FontFamily="{StaticResource AppMediumFont}" FontSize="12"
+                                                       Foreground="{StaticResource AppSecondaryTextBrush}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <Button x:Name="ServerConvertButton" Grid.Column="2" Content="转换" MinWidth="80" Height="32" Padding="14,0"
+                                                Style="{StaticResource CapsuleActionButtonStyle}" IsEnabled="False" VerticalAlignment="Center"
+                                                Click="OnConvertServerClick" />
+                                        <ComboBox x:Name="ServerCombo" Grid.Column="3" Width="280" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                  SelectionChanged="OnServerChanged" DisplayMemberPath="Label"
+                                                  FontFamily="{StaticResource AppMediumFont}" FontSize="13">
+                                            <ComboBox.ItemContainerStyle>
+                                                <Style TargetType="ComboBoxItem">
+                                                    <Setter Property="IsEnabled" Value="{Binding Enabled}" />
+                                                </Style>
+                                            </ComboBox.ItemContainerStyle>
+                                        </ComboBox>
+                                    </Grid>
+                                    <Border CornerRadius="8" Background="{StaticResource AppCardBrush}"
+                                            BorderBrush="{StaticResource AppCardBorderBrush}" BorderThickness="1" Padding="12,8">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="转换资料状态" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold" FontSize="12"
+                                                       Foreground="{StaticResource AppTextBrush}" />
+                                            <TextBlock x:Name="ServerProfileStatusText" Text="正在检查转换资料…" FontFamily="{StaticResource AppMediumFont}" FontSize="11.5"
+                                                       Foreground="{StaticResource AppSecondaryTextBrush}" TextWrapping="Wrap" />
+                                            <TextBlock x:Name="ServerProfileDetailText" Text="官/B 服为渠道配置切换；国际服为客户端内容转换。" FontFamily="{StaticResource AppMediumFont}" FontSize="11"
+                                                       Foreground="{StaticResource AppSecondaryTextBrush}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+
+                            <Border CornerRadius="10" Background="{StaticResource AppCardBrush}" BorderBrush="{StaticResource AppCardBorderBrush}"
+                                    BorderThickness="1" Padding="18,12">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="分辨率与窗口" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold" FontSize="15"
+                                               Foreground="{StaticResource AppAccentBrush}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="窗口模式" FontFamily="{StaticResource AppMediumFont}" FontSize="12" Foreground="{StaticResource AppSecondaryTextBrush}" />
+                                            <ComboBox x:Name="WindowModeCombo" Width="240" HorizontalAlignment="Left" SelectionChanged="OnWindowModeChanged"
+                                                      DisplayMemberPath="Label" FontFamily="{StaticResource AppMediumFont}" FontSize="13" />
+                                        </StackPanel>
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="分辨率预设" FontFamily="{StaticResource AppMediumFont}" FontSize="12" Foreground="{StaticResource AppSecondaryTextBrush}" />
+                                            <ComboBox x:Name="PresetCombo" Width="148" HorizontalAlignment="Left" SelectionChanged="OnPresetChanged"
+                                                      FontFamily="{StaticResource AppMediumFont}" FontSize="13" />
+                                        </StackPanel>
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="宽度" FontFamily="{StaticResource AppMediumFont}" FontSize="12" Foreground="{StaticResource AppSecondaryTextBrush}" />
+                                            <NumberBox x:Name="WidthNumber" Width="90" HorizontalAlignment="Left" Minimum="320" Maximum="7680" ValueChanged="OnResolutionNumberChanged"
+                                                       FontFamily="{StaticResource AppMediumFont}" FontSize="13" />
+                                        </StackPanel>
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="高度" FontFamily="{StaticResource AppMediumFont}" FontSize="12" Foreground="{StaticResource AppSecondaryTextBrush}" />
+                                            <NumberBox x:Name="HeightNumber" Width="90" HorizontalAlignment="Left" Minimum="180" Maximum="4320" ValueChanged="OnResolutionNumberChanged"
+                                                       FontFamily="{StaticResource AppMediumFont}" FontSize="13" />
+                                        </StackPanel>
+                                        <ToggleSwitch x:Name="ResolutionToggle" Width="176" Header="指定游戏分辨率" OnContent="启用" OffContent="关闭" Toggled="OnToggleChanged"
+                                                      FontFamily="{StaticResource AppMediumFont}" FontSize="13" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                                    </StackPanel>
+                                    <TextBlock x:Name="LaunchArgumentText" FontFamily="{StaticResource AppMediumFont}" FontSize="12"
+                                               Foreground="{StaticResource AppSecondaryTextBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border CornerRadius="10" Background="{StaticResource AppCardBrush}" BorderBrush="{StaticResource AppCardBorderBrush}"
+                                    BorderThickness="1" Padding="18,14">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="转换说明" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold" FontSize="15"
+                                               Foreground="{StaticResource AppAccentBrush}" />
+                                    <TextBlock Text="选择游戏路径后，在服务器下拉框选择目标区服，再点击“转换”。转换期间请勿启动游戏；所有修改都会在确认成功后生效。国服官服与 B 服仅切换 config.ini 渠道（B 服会下载并校验官方运行库）；国际服通过官方客户端差异完成转换，旧文件保留在本地备份目录。" FontFamily="{StaticResource AppMediumFont}" FontSize="12"
+                                               Foreground="{StaticResource AppSecondaryTextBrush}" TextWrapping="Wrap" LineHeight="20" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+
+                <ScrollViewer x:Name="SettingsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="30,20,34,30" Spacing="16">
+                        <StackPanel Spacing="3">
+                            <TextBlock Text="设置" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold" FontSize="32"
+                                       Foreground="{StaticResource AppTextBrush}" />
+                            <TextBlock Text="外观、语言与版本信息。" FontFamily="{StaticResource AppMediumFont}" FontSize="14"
+                                       Foreground="{StaticResource AppSecondaryTextBrush}" />
+                        </StackPanel>
+                        <Border CornerRadius="10" Background="{StaticResource AppCardBrush}" BorderBrush="{StaticResource AppCardBorderBrush}" BorderThickness="1" Padding="22,18">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="软件语言" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold" FontSize="18" Foreground="{StaticResource AppAccentBrush}" />
+                                <TextBlock Text="选择 Fluent.RRA Air 的界面语言。" FontFamily="{StaticResource AppMediumFont}" FontSize="14" Foreground="{StaticResource AppSecondaryTextBrush}" />
+                                <ComboBox x:Name="LanguageCombo" MinWidth="260" HorizontalAlignment="Left" SelectionChanged="OnLanguageChanged" FontFamily="{StaticResource AppMediumFont}" FontSize="14" />
+                            </StackPanel>
+                        </Border>
+                        <Border CornerRadius="10" Background="{StaticResource AppCardBrush}" BorderBrush="{StaticResource AppCardBorderBrush}" BorderThickness="1" Padding="22,18">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="外观模式" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold" FontSize="18" Foreground="{StaticResource AppAccentBrush}" />
+                                <TextBlock Text="选择界面外观模式。" FontFamily="{StaticResource AppMediumFont}" FontSize="14" Foreground="{StaticResource AppSecondaryTextBrush}" TextWrapping="Wrap" />
+                                <ComboBox x:Name="ThemeCombo" MinWidth="260" HorizontalAlignment="Left" SelectionChanged="OnThemeChanged" FontFamily="{StaticResource AppMediumFont}" FontSize="14" />
+                            </StackPanel>
+                        </Border>
+                        <Border CornerRadius="10" Background="{StaticResource AppCardBrush}" BorderBrush="{StaticResource AppCardBorderBrush}" BorderThickness="1" Padding="22,18">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="界面材质" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold" FontSize="18" Foreground="{StaticResource AppAccentBrush}" />
+                                <TextBlock Text="选择窗口背景材质。" FontFamily="{StaticResource AppMediumFont}" FontSize="14" Foreground="{StaticResource AppSecondaryTextBrush}" TextWrapping="Wrap" />
+                                <ComboBox x:Name="MaterialCombo" MinWidth="260" HorizontalAlignment="Left" SelectionChanged="OnMaterialChanged" FontFamily="{StaticResource AppMediumFont}" FontSize="14" />
+                                <TextBlock x:Name="MaterialStatusText" FontFamily="{StaticResource AppMediumFont}" FontSize="13" Foreground="{StaticResource AppSecondaryTextBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                        <Border CornerRadius="10" Background="{StaticResource AppCardBrush}" BorderBrush="{StaticResource AppCardBorderBrush}" BorderThickness="1" Padding="22,18">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="版本说明" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold" FontSize="18" Foreground="{StaticResource AppAccentBrush}" />
+                                <TextBlock Text="查看当前版本的更新说明。" FontFamily="{StaticResource AppMediumFont}" FontSize="14" Foreground="{StaticResource AppSecondaryTextBrush}" />
+                                <Button x:Name="VersionNotesButton" Content="查看版本说明" HorizontalAlignment="Left" MinWidth="180" Style="{StaticResource CapsuleActionButtonStyle}" Click="OnVersionNotesClick" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </NavigationView>
+    </Grid>
+</Window>

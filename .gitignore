@@ -1,0 +1,25 @@
+# Build output
+bin/
+obj/
+AirHelper/bin/
+AirHelper/obj/
+AirHelper/publish/
+AirMetaService/bin/
+AirMetaService/obj/
+AirMetaService/publish/
+native/build/
+ReleaseVersionApp/
+dist/
+*.log
+
+# Local IDE and user state
+.vs/
+*.user
+*.suo
+Fluent.RRA.Air.settings.json
+.backups/
+buildx64/
+.dotnet-home/
+.nuget-packages/
+__pycache__/
+*.pyc

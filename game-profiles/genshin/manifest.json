@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 3,
+  "id": "genshin-impact-pc",
+  "revision": "2026.12.29.r5",
+  "regions": {
+    "official": {
+      "label": "官服",
+      "executable": "YuanShen.exe",
+      "channel": 1,
+      "subChannel": 1,
+      "cps": "mihoyo",
+      "sdk": null,
+      "branches": [
+        { "id": "cn-official-official", "label": "Official · Official", "channel": 1, "subChannel": 1, "cps": "mihoyo", "selectable": true, "conversionReady": true },
+        { "id": "cn-official-default", "label": "Official · Default", "channel": 1, "subChannel": 1, "cps": "mihoyo", "selectable": true, "conversionReady": true }
+      ]
+    },
+    "bilibili": {
+      "label": "B服",
+      "executable": "YuanShen.exe",
+      "channel": 14,
+      "subChannel": 0,
+      "cps": "bilibili",
+      "sdk": {
+        "cacheId": "genshin-pcgamesdk-5.1.0-x64",
+        "version": "5.1.0",
+        "url": "https://pkg.biligame.com/games/PCGameSDK5.1.0/051985/PCGameSDK5.1.0.zip",
+        "archiveBytes": 162534575,
+        "archiveSha256": "8c916cc12e59e91367eefdbc8393643a67f8bf537ce4d6c7088b770be20365db",
+        "treeSha256": "e987dd93072498016a36eea221a86cc15554091d757fab0876685f51a371b5d1",
+        "plugin": "PCGameSDK.dll",
+        "pluginBytes": 6004696,
+        "pluginSha256": "764d3e65e6fd71e5720521fda8d14e02bbe70485cfc7e9b01d9e460aa09576b2",
+        "signer": "上海宽娱数码科技有限公司",
+        "sdkRoot": "BLPlatform64"
+      },
+      "branches": [
+        { "id": "cn-bilibili-default", "label": "Bilibili · Default", "channel": 14, "subChannel": 0, "cps": "bilibili", "selectable": true, "conversionReady": true, "sdkRequired": true }
+      ]
+    },
+    "global": {
+      "label": "国际服",
+      "executable": "GenshinImpact.exe",
+      "channel": 1,
+      "subChannel": 0,
+      "cps": "mihoyo",
+      "sdk": null,
+      "conversion": {
+        "mode": "client-diff",
+        "available": true,
+        "planner": "official-sophon-main-v1",
+        "versionPolicy": "detect-installed-and-require-equal-official-tag",
+        "reason": "官方 Sophon 动态版本：校验本地版本与官方 CN/Global 主分支一致后生成差异计划，支持进度与回滚。"
+      },
+      "branches": [
+        { "id": "global-official-default", "label": "Official · Default", "channel": 1, "subChannel": 0, "cps": "mihoyo", "selectable": true, "conversionReady": true }
+      ]
+    }
+  }
+}
