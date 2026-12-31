@@ -68,6 +68,8 @@
 - **安装器（推荐）**：运行 `Fluent.RRA.Air-Setup-v0.1.0-win-x64.exe`，按用户安装到 `%LOCALAPPDATA%\Programs\Fluent.RRA.Air`，无需管理员权限；安装器启动时不会自动打开任何 HTML 或页面。
 - **便携版**：下载 `Fluent.RRA.Air-v0.1.0-win-x64-portable.zip`，解压到可写目录后运行 `Fluent.RRA.Air.exe`。
 
+> 使用说明书：[长图版](docs/assets/user-manual-v0.1.0.png) · [文字版](docs/UserManual-v0.1.0.md)
+
 1. 首次启动进入 **游戏参数**，点击 **选择游戏路径**，选择国服 `YuanShen.exe` 或国际服 `GenshinImpact.exe`。
 2. 应用会读取当前可执行文件与 `config.ini` 的渠道，并据此显示“当前生效”的服务器。
 3. 在 **服务器切换** 选择目标区服，点击 **转换**。国服官服与 B 服的切换是配置写入；B 服首次转换会下载并校验约 155 MiB 的官方运行库。国际服需要联网下载并校验与当前版本匹配的官方差异块，客户端体积较大，请预留足够磁盘空间与时间。
