@@ -101,4 +101,4 @@ Fluent.RRA Air 是 Fluent.RRA 的轻量独立版本，界面简单，只做四�
 - 便携版解压后共 541 个文件，约 311 MB。
 - 项目主页：<https://github.com/CrySand/Fluent.RRA.Air>；发行页：<https://github.com/CrySand/Fluent.RRA.Air/releases/tag/v0.1.0>。
 
-完整功能与版本动态见仓库 [README](../README.md)。本说明书对应 Fluent.RRA Air v0.1.0。
+完整功能与版本动态见仓库 [README](https://github.com/CrySand/Fluent.RRA.Air/blob/main/README.md)。本说明书对应 Fluent.RRA Air v0.1.0。
