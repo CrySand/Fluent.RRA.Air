@@ -2,8 +2,9 @@ using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Fluent.RRA.Air.Core.Models;
 
-namespace Fluent.RRA.Air;
+namespace Fluent.RRA.Air.Core.Infrastructure.Profiles;
 
 /// <summary>Installs versioned game-channel payloads described by the public profile manifest.</summary>
 internal static class GameProfileInstaller
@@ -23,16 +24,7 @@ internal static class GameProfileInstaller
         return client;
     }
 
-    internal sealed class Change
-    {
-        internal List<(string Original, string Backup)> Backups { get; } = [];
-        internal List<string> Installed { get; } = [];
-    }
-
-    internal sealed record ProfileStatus(string Revision, string Version, string State, long ArchiveBytes, bool Ready,
-        bool GlobalConversionAvailable, string GlobalConversionReason);
-
-    internal static async Task<ProfileStatus> GetStatusAsync()
+    internal static async Task<ChannelProfileStatus> GetStatusAsync()
     {
         JsonElement manifest = await LoadManifestAsync();
         JsonElement sdk = manifest.GetProperty("regions").GetProperty("bilibili").GetProperty("sdk");
@@ -51,7 +43,7 @@ internal static class GameProfileInstaller
         string globalReason = globalAvailable ? "国际服客户端差异包可用"
             : global.TryGetProperty("conversion", out conversion) && conversion.TryGetProperty("reason", out JsonElement reason)
                 ? reason.GetString() ?? "国际服转换资料未就绪" : "国际服客户端差异资料尚未发布";
-        return new ProfileStatus(manifest.GetProperty("revision").GetString() ?? "", version,
+        return new ChannelProfileStatus(manifest.GetProperty("revision").GetString() ?? "", version,
             ready ? "B 服完整 SDK 已缓存并通过 SHA-256 校验" : "B 服完整 SDK 尚未缓存", bytes, ready,
             globalAvailable, globalReason);
     }
@@ -65,15 +57,15 @@ internal static class GameProfileInstaller
     private static string CacheRoot => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Fluent.RRA.Air", "game-profiles");
 
-    internal static async Task<Change> PrepareAsync(int target, string gameDirectory)
+    internal static async Task<ChannelChange> PrepareAsync(int target, string gameDirectory)
     {
-        if (target != 1 && target != 2) return new Change();
+        if (target != 1 && target != 2) return new ChannelChange();
         JsonElement manifest = await LoadManifestAsync();
         string regionName = target == 1 ? "official" : "bilibili";
         JsonElement region = manifest.GetProperty("regions").GetProperty(regionName);
         string plugins = Path.Combine(gameDirectory, "YuanShen_Data", "Plugins");
         string stamp = DateTime.UtcNow.ToString("yyyyMMdd-HHmmssfff");
-        var change = new Change();
+        var change = new ChannelChange();
         try
         {
             if (target == 1)
@@ -113,7 +105,7 @@ internal static class GameProfileInstaller
         }
     }
 
-    internal static void Rollback(Change? change)
+    internal static void Rollback(ChannelChange? change)
     {
         if (change is null) return;
         foreach (string installed in change.Installed)
@@ -130,7 +122,7 @@ internal static class GameProfileInstaller
         }
     }
 
-    internal static void Commit(Change? change)
+    internal static void Commit(ChannelChange? change)
     {
         if (change is null) return;
         // Confirmed channel switches no longer need the old side of the

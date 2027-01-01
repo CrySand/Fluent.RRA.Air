@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Fluent.RRA.Air.Core</AssemblyName>
+    <RootNamespace>Fluent.RRA.Air.Core</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Version>0.2.0</Version>
+    <Product>Fluent.RRA Air</Product>
+    <AssemblyTitle>Fluent.RRA Air Core</AssemblyTitle>
+  </PropertyGroup>
+</Project>

@@ -28,7 +28,7 @@ internal static class ClientConverter
             throw new InvalidOperationException($"转换要求当前为 {sourceLayout} + {sourceData}；拒绝在其他布局上执行。");
         if (apply && new[] { "YuanShen", "GenshinImpact" }.Any(n => System.Diagnostics.Process.GetProcessesByName(n).Length > 0))
             throw new InvalidOperationException("游戏仍在运行，不能提交转换。");
-        string installedVersion = ReadInstalledVersion(game);
+        string installedVersion = InstalledClient.ReadInstalledVersion(game);
         using var client = new OfficialMetadataClient();
         SophonBuild cnBuild, osBuild;
         try
@@ -49,7 +49,7 @@ internal static class ClientConverter
             throw new InvalidOperationException($"本地客户端版本 {installedVersion} 与官方 CN/Global 返回版本不一致：cn={cnBuild.Tag}, os={osBuild.Tag}；拒绝混用差异块。");
         SophonBuild sourceBuild = toGlobal ? cnBuild : osBuild, targetBuild = toGlobal ? osBuild : cnBuild;
         using var http = new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false, UseProxy = true, UseCookies = false }) { Timeout = TimeSpan.FromMinutes(5) };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("Fluent.RRA.Air/0.1.1 client-profile-converter");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("Fluent.RRA.Air/0.2.0 client-profile-converter");
         ParsedManifest cnManifest = await ReadManifestAsync(client, http, "cn", cnBuild).ConfigureAwait(false);
         ParsedManifest osManifest = await ReadManifestAsync(client, http, "os", osBuild).ConfigureAwait(false);
         string Key(string n) { int slash = n.IndexOf('/'); return slash >= 0 ? n[(slash + 1)..] : n; }
@@ -263,24 +263,6 @@ internal static class ClientConverter
     }
 
     private static string sourceBuildTag(bool toGlobal, string cnTag, string osTag) => toGlobal ? cnTag : osTag;
-
-    private static string ReadInstalledVersion(string game)
-    {
-        string config = Path.Combine(game, "config.ini");
-        foreach (string raw in File.ReadLines(config))
-        {
-            string line = raw.Trim(); if (!line.StartsWith("game_version=", StringComparison.OrdinalIgnoreCase)) continue;
-            string value = line["game_version=".Length..].Trim();
-            if (!Version.TryParse(value, out _)) throw new InvalidDataException("config.ini game_version 无效: " + value);
-            return value;
-        }
-        foreach (string dir in new[] { "YuanShen_Data", "GenshinImpact_Data" })
-        {
-            string marker = Path.Combine(game, dir, "Persistent", "ScriptVersion");
-            if (File.Exists(marker)) { string value = File.ReadAllText(marker).Trim(); if (Version.TryParse(value, out _)) return value; }
-        }
-        throw new InvalidDataException("无法动态读取本地游戏版本（game_version / ScriptVersion）。");
-    }
 
     private static void MoveFileAcrossVolumes(string source, string destination)
     {

@@ -1,18 +1,65 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
+using System.Text.Json;
+using Fluent.RRA.Air.Core.Abstractions;
+using Fluent.RRA.Air.Core.Models;
 
-namespace Fluent.RRA.Air;
+namespace Fluent.RRA.Air.Core.Infrastructure.Conversion;
 
-internal sealed class MetaServiceException : Exception
+public sealed class MetaServiceException : Exception
 {
     public MetaServiceException(string message) : base(message) { }
+    public MetaServiceException(string message, Exception innerException) : base(message, innerException) { }
 }
 
-/// <summary>Runs the bundled Air client converter for official CN↔Global client-tree conversion.</summary>
-internal static class MetaServiceClient
+/// <summary>Runs the bundled Air MetaService for client conversion and version inspection.</summary>
+public sealed class MetaServiceClient : IClientConverter, IVersionCheckProvider
 {
-    private static string ExecutablePath => Path.Combine(AppContext.BaseDirectory, "MetaService", "Fluent.RRA.Air.MetaService.exe");
+    private readonly string executablePath;
+
+    public MetaServiceClient(string? executablePath = null)
+    {
+        this.executablePath = string.IsNullOrWhiteSpace(executablePath)
+            ? Path.Combine(AppContext.BaseDirectory, "MetaService", "Fluent.RRA.Air.MetaService.exe")
+            : executablePath;
+    }
+
+    public async Task ConvertClientAsync(
+        string gameExecutablePath,
+        string direction,
+        Action<string>? progress,
+        CancellationToken cancellationToken = default)
+    {
+        // Conversion cache, rebuilt payloads and old-client backups stay beside this installation.
+        string conversionRoot = Path.Combine(AppContext.BaseDirectory,
+            "game-profiles", "client-diff", "genshin", direction == "cn-to-os" ? "cn-to-os" : "os-to-cn");
+        var args = new List<string>
+        {
+            "convert-client", "--game", GameDirectory(gameExecutablePath), "--direction", direction,
+            "--cache", conversionRoot, "--apply", "--json",
+        };
+        _ = await RunJsonAsync("客户端转换", TimeSpan.FromMinutes(25), args, progress, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<GameVersionReport> CheckVersionAsync(
+        string gameDirectory,
+        CancellationToken cancellationToken = default)
+    {
+        var args = new List<string> { "version-check", "--game", gameDirectory, "--json" };
+        string output = await RunJsonAsync("版本检查", TimeSpan.FromSeconds(45), args, null, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            var report = JsonSerializer.Deserialize<GameVersionReport>(
+                output.Trim(),
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            return report ?? throw new JsonException("empty version report");
+        }
+        catch (JsonException ex)
+        {
+            throw new MetaServiceException("版本检查返回内容无法解析。", ex);
+        }
+    }
 
     private static string GameDirectory(string gameExe)
     {
@@ -21,29 +68,19 @@ internal static class MetaServiceClient
         return directory;
     }
 
-    public static async Task ConvertClientAsync(string gameExe, string direction, Action<string>? progress, CancellationToken cancellationToken = default)
-    {
-        // Conversion cache, rebuilt payloads and old-client backups are kept beside this installation.
-        string conversionRoot = Path.Combine(AppContext.BaseDirectory,
-            "game-profiles", "client-diff", "genshin", direction == "cn-to-os" ? "cn-to-os" : "os-to-cn");
-        var args = new List<string>
-        {
-            "convert-client", "--game", GameDirectory(gameExe), "--direction", direction, "--cache", conversionRoot, "--apply", "--json",
-        };
-        _ = await RunJsonAsync("客户端转换", TimeSpan.FromMinutes(25), args, progress, cancellationToken).ConfigureAwait(false);
-    }
-
-    private static async Task<string> RunJsonAsync(
-        string label, TimeSpan timeout, IReadOnlyList<string> commandArgs, Action<string>? progress,
+    private async Task<string> RunJsonAsync(
+        string label,
+        TimeSpan timeout,
+        IReadOnlyList<string> commandArgs,
+        Action<string>? progress,
         CancellationToken cancellationToken)
     {
-        string helper = ExecutablePath;
-        if (!File.Exists(helper))
+        if (!File.Exists(executablePath))
             throw new MetaServiceException("未找到随包转换组件 MetaService\\Fluent.RRA.Air.MetaService.exe；" + label + "不可用，未修改游戏文件。");
         var startInfo = new ProcessStartInfo
         {
-            FileName = helper,
-            WorkingDirectory = Path.GetDirectoryName(helper)!,
+            FileName = executablePath,
+            WorkingDirectory = Path.GetDirectoryName(executablePath)!,
             UseShellExecute = false,
             CreateNoWindow = true,
             WindowStyle = ProcessWindowStyle.Hidden,
@@ -60,7 +97,7 @@ internal static class MetaServiceClient
         }
         catch (Win32Exception ex)
         {
-            throw new MetaServiceException($"无法启动{label}组件（{ex.NativeErrorCode}）；未修改游戏文件。");
+            throw new MetaServiceException($"无法启动{label}组件（{ex.NativeErrorCode}）；未修改游戏文件。", ex);
         }
 
         Task<string> stdout = PumpAsync(process.StandardOutput, null);
@@ -76,7 +113,10 @@ internal static class MetaServiceClient
             try { if (!process.HasExited) process.Kill(entireProcessTree: true); } catch { }
             try { await process.WaitForExitAsync().ConfigureAwait(false); } catch { }
             if (cancellationToken.IsCancellationRequested) throw;
-            throw new MetaServiceException($"{label}超过 {timeout.TotalMinutes:F0} 分钟，已终止转换组件。未完成任何新增写入。");
+            string window = timeout.TotalMinutes >= 1
+                ? $"{timeout.TotalMinutes:F0} 分钟"
+                : $"{timeout.TotalSeconds:F0} 秒";
+            throw new MetaServiceException($"{label}超过 {window}，已终止组件。");
         }
         string output = await stdout.ConfigureAwait(false);
         string error = await stderr.ConfigureAwait(false);

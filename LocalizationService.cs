@@ -25,7 +25,7 @@ public static class LocalizationService
         ["启动游戏"] = "Launch Game",
         ["结束游戏"] = "End Game",
         ["状态：就绪"] = "Status: Ready",
-        ["运行日志  ·  Fluent.RRA Air v0.1.1"] = "Run Log  ·  Fluent.RRA Air v0.1.1",
+        ["运行日志  ·  Fluent.RRA Air v0.2.0"] = "Run Log  ·  Fluent.RRA Air v0.2.0",
         ["管理游戏客户端与服务器切换。"] = "Manage the game client and server selection.",
         ["选择游戏路径"] = "Choose Game Path",
         ["尚未选择游戏路径"] = "No game path selected",
@@ -75,7 +75,7 @@ public static class LocalizationService
         ["状态：正在请求管理员 Air Helper…"] = "Status: Requesting the Air Helper…",
         ["状态：正在通过 Helper 启动游戏…"] = "Status: Launching the game through the Helper…",
         ["状态：启动失败，请查看日志"] = "Status: Launch failed — see the log",
-        ["Fluent.RRA Air v0.1.1 · 空闲待命"] = "Fluent.RRA Air v0.1.1 · Idle",
+        ["Fluent.RRA Air v0.2.0 · 空闲待命"] = "Fluent.RRA Air v0.2.0 · Idle",
         ["自动模式：后续启动将保持 config.ini 渠道不变。"] = "Auto mode: future launches leave the config.ini channel unchanged.",
         ["请先选择有效的游戏路径。"] = "Please choose a valid game path first.",
         ["状态：启动失败 ({0})"] = "Status: Launch failed ({0})",
@@ -99,6 +99,18 @@ public static class LocalizationService
         ["官服（国服）"] = "Official CN",
         ["渠道服（Bilibili）"] = "Bilibili",
         ["国际服（Global）"] = "Global",
+        ["版本检查"] = "Version Check",
+        ["检查版本"] = "Check Version",
+        ["选择游戏路径后可检查版本"] = "Choose a game path to check the version",
+        ["版本检查中…"] = "Checking version…",
+        ["已是最新版本"] = "Up to date",
+        ["官方已有新版本，可按需更新游戏"] = "A newer version is available; update the game when convenient",
+        ["官方未提供当前版本的构建资料"] = "Official build metadata is not available for the installed version",
+        ["官服与国际服同版本资料均已提供"] = "Build metadata for both CN and Global is available for this version",
+        ["国际服同版本资料暂不完整"] = "Global build metadata for this version is incomplete",
+        ["本地版本：{0} · 官方最新：{1} · {2}；{3}"] = "Installed: {0} · Latest official: {1} · {2}; {3}",
+        ["版本检查失败：{0}"] = "Version check failed: {0}",
+        ["未知"] = "Unknown",
     };
 
     private static readonly Dictionary<string, string> Ja = new()
@@ -113,7 +125,7 @@ public static class LocalizationService
         ["启动游戏"] = "ゲームを起動",
         ["结束游戏"] = "ゲームを終了",
         ["状态：就绪"] = "状態：準備完了",
-        ["运行日志  ·  Fluent.RRA Air v0.1.1"] = "実行ログ  ·  Fluent.RRA Air v0.1.1",
+        ["运行日志  ·  Fluent.RRA Air v0.2.0"] = "実行ログ  ·  Fluent.RRA Air v0.2.0",
         ["管理游戏客户端与服务器切换。"] = "ゲームクライアントとサーバー切替を管理します。",
         ["选择游戏路径"] = "ゲームのパスを選択",
         ["尚未选择游戏路径"] = "ゲームのパスが未選択です",
@@ -163,7 +175,7 @@ public static class LocalizationService
         ["状态：正在请求管理员 Air Helper…"] = "状態：Air Helper を要求しています…",
         ["状态：正在通过 Helper 启动游戏…"] = "状態：Helper 経由でゲームを起動しています…",
         ["状态：启动失败，请查看日志"] = "状態：起動に失敗しました。ログを確認してください",
-        ["Fluent.RRA Air v0.1.1 · 空闲待命"] = "Fluent.RRA Air v0.1.1 · 待機中",
+        ["Fluent.RRA Air v0.2.0 · 空闲待命"] = "Fluent.RRA Air v0.2.0 · 待機中",
         ["自动模式：后续启动将保持 config.ini 渠道不变。"] = "自動モード：次回以降の起動では config.ini のチャネルを変更しません。",
         ["请先选择有效的游戏路径。"] = "先に有効なゲームパスを選択してください。",
         ["状态：启动失败 ({0})"] = "状態：起動に失敗しました ({0})",
@@ -184,6 +196,18 @@ public static class LocalizationService
         ["启动参数：无（沿用游戏内窗口设置）"] = "起動引数：なし（ゲーム内のウィンドウ設定を使用）",
         ["启动参数："] = "起動引数：",
         ["（仅下次启动生效）"] = "（次回起動時のみ有効）",
+        ["版本检查"] = "バージョン確認",
+        ["检查版本"] = "バージョンを確認",
+        ["选择游戏路径后可检查版本"] = "ゲームパスを選択するとバージョンを確認できます",
+        ["版本检查中…"] = "バージョンを確認中…",
+        ["已是最新版本"] = "最新バージョンです",
+        ["官方已有新版本，可按需更新游戏"] = "新しいバージョンが公開されています。必要に応じてゲームを更新してください",
+        ["官方未提供当前版本的构建资料"] = "インストール済みバージョンの公式ビルド情報は未公開です",
+        ["官服与国际服同版本资料均已提供"] = "CN と Global の同一バージョンのビルド情報が揃っています",
+        ["国际服同版本资料暂不完整"] = "このバージョンの Global ビルド情報は未整備です",
+        ["本地版本：{0} · 官方最新：{1} · {2}；{3}"] = "ローカル版：{0} · 公式最新：{1} · {2}；{3}",
+        ["版本检查失败：{0}"] = "バージョン確認に失敗しました：{0}",
+        ["未知"] = "不明",
     };
 
     public static void SetLanguage(string? language)
@@ -242,21 +266,24 @@ public static class LocalizationService
         SetLanguage(language);
         if (CurrentLanguage == English)
         {
-            return "Fluent.RRA Air v0.1.1\n\n" +
-                "• Server conversion now follows the game version already installed on disk: Official CN / Bilibili switching stays version-independent, and Global ↔ CN resolves the official CN and Global builds for that exact installed version instead of requiring the current main-branch version.\n" +
-                "• If either official region does not publish that version, conversion stops with a clear reason before changing any game file.\n" +
-                "• Lightweight launcher, channel switching with automatic config.ini backup, per-file verification before commit, two themes, three materials and Chinese / English / Japanese UI.";
+            return "Fluent.RRA Air v0.2.0\n\n" +
+                "• Architecture rebuilt: launch, display/window, server conversion, client inspection, version check, backup inventory and diagnostics are separate modules connected through explicit boundaries. The UI only displays state and forwards events.\n" +
+                "• New read-only version check: shows the installed game version, the latest official version, and whether CN Global conversion metadata is published for the installed version.\n" +
+                "• Existing settings, config backups and conversion caches are reused as-is. A different module can change without forcing a full regression of the others.\n" +
+                "• All v0.1.1 capabilities remain: game launch and stop, channel conversion, resolution/window modes, themes, materials and Chinese / English / Japanese UI.";
         }
         if (CurrentLanguage == Japanese)
         {
-            return "Fluent.RRA Air v0.1.1\n\n" +
-                "• サーバー変換は、ディスクにインストール済みのゲーム版に追従します。中国公式 / Bilibili の切替は版に依存せず、グローバル ↔ 中国公式は現在のメインブランチ版を要求せず、そのインストール版の公式 CN / Global ビルド資料を取得して差分を生成します。\n" +
-                "• どちらかの地域がその版を公開していない場合、ゲームファイルを変更する前に明確な理由で停止します。\n" +
-                "• 軽量ランチャー、config.ini の自動バックアップ付きチャネル切替、確定前の全ファイル検証、2 テーマ・3 素材・中国語 / 英語 / 日本語 UI。";
+            return "Fluent.RRA Air v0.2.0\n\n" +
+                "• アーキテクチャを再構築：起動、解像度／ウィンドウ、サーバー変換、クライアント認識、バージョン確認、バックアップ、診断を明確な境界で分離しました。UI は表示とイベント転送のみを担当します。\n" +
+                "• 読み取り専用のバージョン確認を追加：ローカルのゲーム版、公式の最新版、およびインストール済みバージョンの CN／Global 変換データが公開されているかを表示します。\n" +
+                "• 既存の設定、バックアップ、変換キャッシュはそのまま再利用します。1 つのモジュールを変更しても他機能への影響を最小限に抑えられます。\n" +
+                "• v0.1.1 の全機能を維持：ゲーム起動・終了、サーバー変換、解像度／ウィンドウモード、テーマ、素材、中国語／英語／日本語 UI。";
         }
-        return "Fluent.RRA Air v0.1.1\n\n" +
-            "• 三服转换改为按本地已安装的游戏版本处理：官服 / B 服切换不检查版本；国际服 ↔ 国服会向官方获取同一已安装版本的 CN / Global 清单，不再要求跟随当前主分支版本。\n" +
-            "• 如果官方任一地区尚未提供该版本的构建资料，会在改动任何游戏文件前说明原因并停止。\n" +
-            "• 轻量启动与结束游戏、config.ini 自动备份、客户端转换逐文件校验后提交，以及双主题、三种材质与三语界面。";
+        return "Fluent.RRA Air v0.2.0\n\n" +
+            "• 架构重构：启动游戏、分辨率与窗口、区服转换、客户端识别、版本检查、备份与日志诊断拆分为独立模块，通过明确边界协作；界面只负责显示与事件转发，维护单个模块不再牵动全部功能。\n" +
+            "• 新增只读版本检查：显示本地游戏版本、官方最新版本，以及当前版本是否已提供官服与国际服同版本转换资料。\n" +
+            "• 旧版用户设置、config.ini 备份与转换缓存原样沿用，无需重新选择路径或重新转换。\n" +
+            "• 完整保留 v0.1.1 能力：启动与结束游戏、三服转换、分辨率与窗口模式、双主题、三种材质与三语界面。";
     }
 }

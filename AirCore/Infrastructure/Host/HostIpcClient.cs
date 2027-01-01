@@ -4,11 +4,14 @@ using System.IO.Pipes;
 using System.Text;
 using System.Text.Json;
 
-namespace Fluent.RRA.Air;
+using Fluent.RRA.Air.Core.Abstractions;
+
+namespace Fluent.RRA.Air.Core.Infrastructure.Host;
 
 /// <summary>GUI side of the metadata-only JSON-lines pipe to the Air helper.</summary>
-internal sealed class HostIpcClient : IAsyncDisposable
+public sealed class HostIpcClient : IHostClient, IAsyncDisposable
 {
+    private readonly string baseDirectory;
     private readonly CancellationTokenSource lifetime = new();
     private readonly ConcurrentDictionary<int, TaskCompletionSource<JsonElement>> pending = new();
     private readonly SemaphoreSlim writeGate = new(1, 1);
@@ -20,6 +23,11 @@ internal sealed class HostIpcClient : IAsyncDisposable
     private int nextId;
     private int disposed;
 
+    public HostIpcClient(string? baseDirectory = null)
+    {
+        this.baseDirectory = string.IsNullOrWhiteSpace(baseDirectory) ? AppContext.BaseDirectory : baseDirectory;
+    }
+
     public event Action<uint, string>? HostEvent;
     public bool IsConnected => pipe?.IsConnected == true;
     public int HelperProcessId => helper?.Id ?? 0;
@@ -27,7 +35,7 @@ internal sealed class HostIpcClient : IAsyncDisposable
     public async Task StartHelperAsync()
     {
         if (IsConnected) return;
-        var helperPath = Path.Combine(AppContext.BaseDirectory, "Fluent.RRA.Air.Helper.exe");
+        var helperPath = Path.Combine(baseDirectory, "Fluent.RRA.Air.Helper.exe");
         if (!File.Exists(helperPath))
             throw new FileNotFoundException("Fluent.RRA Air Helper 不存在", helperPath);
 
@@ -35,7 +43,7 @@ internal sealed class HostIpcClient : IAsyncDisposable
         var startInfo = new ProcessStartInfo(helperPath)
         {
             Arguments = $"--pipe {pipeName}",
-            WorkingDirectory = AppContext.BaseDirectory,
+            WorkingDirectory = baseDirectory,
             UseShellExecute = true,
             Verb = "runas",
         };

@@ -1,7 +1,10 @@
-namespace Fluent.RRA.Air;
+namespace Fluent.RRA.Air.Core.Settings;
 
-/// <summary>Small settings surface for Fluent.RRA Air: only game path, selected channel and cosmetics.</summary>
-internal sealed class LauncherSettings
+/// <summary>
+/// Settings schema kept byte-for-byte compatible with Fluent.RRA Air v0.1.x.
+/// Existing users keep their Fluent.RRA.Air.settings.json without migration.
+/// </summary>
+public sealed class LauncherSettings
 {
     public string GamePath { get; set; } = "";
     public int ServerIndex { get; set; } = 1;
@@ -24,6 +27,7 @@ internal sealed class LauncherSettings
         Language = Language is "en-US" or "ja-JP" ? Language : "zh-CN";
         BackdropMaterial = BackdropMaterial is "micaAlt" or "acrylic" ? BackdropMaterial : "mica";
         AppearanceMode = AppearanceMode is "system" or "light" or "dark" ? AppearanceMode : "light";
+        if (ServerBranch == "cn-official-default") ServerBranch = "cn-official-official";
         if (string.IsNullOrWhiteSpace(ServerBranch))
         {
             ServerBranch = ServerIndex switch
@@ -36,9 +40,5 @@ internal sealed class LauncherSettings
         }
     }
 
-    public static string FilePath => Path.Combine(AppContext.BaseDirectory, "Fluent.RRA.Air.settings.json");
+    public static string DefaultFilePath => Path.Combine(AppContext.BaseDirectory, "Fluent.RRA.Air.settings.json");
 }
-
-internal sealed record Choice(string Label, int Value);
-internal sealed record ServerChoice(string Label, int Kind, string Id, bool Enabled, string Reason = "");
-internal sealed record LanguageChoice(string Label, string Code);
