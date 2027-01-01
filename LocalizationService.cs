@@ -25,7 +25,7 @@ public static class LocalizationService
         ["启动游戏"] = "Launch Game",
         ["结束游戏"] = "End Game",
         ["状态：就绪"] = "Status: Ready",
-        ["运行日志  ·  Fluent.RRA Air v0.2.0"] = "Run Log  ·  Fluent.RRA Air v0.2.0",
+        ["运行日志  ·  Fluent.RRA Air v0.2.1"] = "Run Log  ·  Fluent.RRA Air v0.2.1",
         ["管理游戏客户端与服务器切换。"] = "Manage the game client and server selection.",
         ["选择游戏路径"] = "Choose Game Path",
         ["尚未选择游戏路径"] = "No game path selected",
@@ -75,7 +75,7 @@ public static class LocalizationService
         ["状态：正在请求管理员 Air Helper…"] = "Status: Requesting the Air Helper…",
         ["状态：正在通过 Helper 启动游戏…"] = "Status: Launching the game through the Helper…",
         ["状态：启动失败，请查看日志"] = "Status: Launch failed — see the log",
-        ["Fluent.RRA Air v0.2.0 · 空闲待命"] = "Fluent.RRA Air v0.2.0 · Idle",
+        ["Fluent.RRA Air v0.2.1 · 空闲待命"] = "Fluent.RRA Air v0.2.1 · Idle",
         ["自动模式：后续启动将保持 config.ini 渠道不变。"] = "Auto mode: future launches leave the config.ini channel unchanged.",
         ["请先选择有效的游戏路径。"] = "Please choose a valid game path first.",
         ["状态：启动失败 ({0})"] = "Status: Launch failed ({0})",
@@ -111,6 +111,42 @@ public static class LocalizationService
         ["本地版本：{0} · 官方最新：{1} · {2}；{3}"] = "Installed: {0} · Latest official: {1} · {2}; {3}",
         ["版本检查失败：{0}"] = "Version check failed: {0}",
         ["未知"] = "Unknown",
+        ["刷新版本"] = "Refresh",
+        ["修复游戏"] = "Repair Game",
+        ["预下载"] = "Preload",
+        ["本地校验"] = "Verify",
+        ["尚未扫描游戏文件。"] = "Game files have not been scanned yet.",
+        ["版本校验详情"] = "Version Check Details",
+        ["管理游戏客户端、服务器与显示设置。"] = "Manage the game client, server and display settings.",
+        ["区服转换资料（可选下载）"] = "Server conversion data (optional download)",
+        ["下载 / 更新资料"] = "Download / Update data",
+        ["官/B 服为轻量切换；国际服是客户端内容转换，仅在版本化差异包可用时开放。"] = "Official/Bilibili switching is lightweight; Global is a client content conversion and opens only when versioned diff packs are available.",
+        ["正在检查云端资料清单…"] = "Checking the cloud profile manifest…",
+        ["下载中…"] = "Downloading…",
+        ["正在连接官方下载源并校验完整 x64 SDK，请保持网络连接…"] = "Connecting to the official download source and verifying the full x64 SDK. Keep the network connected…",
+        ["资料清单不可用："] = "Profile manifest unavailable: ",
+        ["下载失败："] = "Download failed: ",
+        ["未检测"] = "Not detected",
+        ["未检查"] = "Not checked",
+        ["缺失"] = "Missing",
+        ["无效"] = "Invalid",
+        ["未知（版本不一致）"] = "Unknown (version mismatch)",
+        ["本地版本：未检测"] = "Local version: Not detected",
+        ["最新版本：未检查"] = "Latest version: Not checked",
+        ["安装配置版本：未检测"] = "Installed config version: Not detected",
+        ["本地版本尚未校验。选择正确游戏路径后点击“本地校验”或“刷新版本”。"] = "The local version has not been validated. Select the correct game path, then click Verify or Refresh.",
+        ["官方版本尚未检查。点击“刷新版本”查询官方版本信息。"] = "The official version has not been checked. Click Refresh to query official version information.",
+        ["最新版本：{0}"] = "Latest version: {0}",
+        ["安装配置版本：{0} · 游戏脚本版本：{1}"] = "Config version: {0} · Script version: {1}",
+        ["本地校验：{0}\n官方检查：{1}\n当前客户端：{2} · {3}"] = "Local check: {0}\nOfficial check: {1}\nCurrent client: {2} · {3}",
+        ["官方最新版本：{0} · {1}；{2}"] = "Latest official version: {0} · {1}; {2}",
+        ["正在查询官方版本信息…"] = "Querying official version information…",
+        ["正在读取本地版本信息…"] = "Reading local version information…",
+        ["本地校验失败：{0}"] = "Local validation failed: {0}",
+        ["正在下载并校验区服转换资料，请稍候…"] = "Downloading and verifying server conversion data, please wait…",
+        ["游戏修复暂未开放：当前版本仅提供只读版本检查与本地校验，请使用官方启动器修复游戏。"] = "Game repair is not available yet: this version provides read-only version checks and local verification. Use the official launcher to repair the game.",
+        ["游戏更新暂未开放：当前版本仅提供只读版本检查，请使用官方启动器更新游戏。"] = "Game update is not available yet: this version provides read-only version checks. Use the official launcher to update the game.",
+        ["预下载暂未开放：当前版本仅提供只读版本检查。"] = "Pre-download is not available yet: this version provides read-only version checks.",
     };
 
     private static readonly Dictionary<string, string> Ja = new()
@@ -125,7 +161,7 @@ public static class LocalizationService
         ["启动游戏"] = "ゲームを起動",
         ["结束游戏"] = "ゲームを終了",
         ["状态：就绪"] = "状態：準備完了",
-        ["运行日志  ·  Fluent.RRA Air v0.2.0"] = "実行ログ  ·  Fluent.RRA Air v0.2.0",
+        ["运行日志  ·  Fluent.RRA Air v0.2.1"] = "実行ログ  ·  Fluent.RRA Air v0.2.1",
         ["管理游戏客户端与服务器切换。"] = "ゲームクライアントとサーバー切替を管理します。",
         ["选择游戏路径"] = "ゲームのパスを選択",
         ["尚未选择游戏路径"] = "ゲームのパスが未選択です",
@@ -175,7 +211,7 @@ public static class LocalizationService
         ["状态：正在请求管理员 Air Helper…"] = "状態：Air Helper を要求しています…",
         ["状态：正在通过 Helper 启动游戏…"] = "状態：Helper 経由でゲームを起動しています…",
         ["状态：启动失败，请查看日志"] = "状態：起動に失敗しました。ログを確認してください",
-        ["Fluent.RRA Air v0.2.0 · 空闲待命"] = "Fluent.RRA Air v0.2.0 · 待機中",
+        ["Fluent.RRA Air v0.2.1 · 空闲待命"] = "Fluent.RRA Air v0.2.1 · 待機中",
         ["自动模式：后续启动将保持 config.ini 渠道不变。"] = "自動モード：次回以降の起動では config.ini のチャネルを変更しません。",
         ["请先选择有效的游戏路径。"] = "先に有効なゲームパスを選択してください。",
         ["状态：启动失败 ({0})"] = "状態：起動に失敗しました ({0})",
@@ -208,6 +244,42 @@ public static class LocalizationService
         ["本地版本：{0} · 官方最新：{1} · {2}；{3}"] = "ローカル版：{0} · 公式最新：{1} · {2}；{3}",
         ["版本检查失败：{0}"] = "バージョン確認に失敗しました：{0}",
         ["未知"] = "不明",
+        ["刷新版本"] = "再読込",
+        ["修复游戏"] = "ゲームを修復",
+        ["预下载"] = "事前取得",
+        ["本地校验"] = "検証",
+        ["尚未扫描游戏文件。"] = "ゲームファイルはまだスキャンされていません。",
+        ["版本校验详情"] = "バージョン検証の詳細",
+        ["管理游戏客户端、服务器与显示设置。"] = "ゲームクライアント、サーバー、表示設定を管理します。",
+        ["区服转换资料（可选下载）"] = "サーバー変換データ（任意ダウンロード）",
+        ["下载 / 更新资料"] = "データをダウンロード / 更新",
+        ["官/B 服为轻量切换；国际服是客户端内容转换，仅在版本化差异包可用时开放。"] = "公式/B服は軽量切替です。グローバルはクライアント内容の変換で、バージョン化された差分パックが利用可能な場合のみ有効になります。",
+        ["正在检查云端资料清单…"] = "クラウドのプロファイル一覧を確認しています…",
+        ["下载中…"] = "ダウンロード中…",
+        ["正在连接官方下载源并校验完整 x64 SDK，请保持网络连接…"] = "公式ダウンロード元に接続し、完全な x64 SDK を検証しています。ネットワーク接続を維持してください…",
+        ["资料清单不可用："] = "プロファイル一覧を利用できません：",
+        ["下载失败："] = "ダウンロードに失敗しました：",
+        ["未检测"] = "未検出",
+        ["未检查"] = "未確認",
+        ["缺失"] = "欠落",
+        ["无效"] = "無効",
+        ["未知（版本不一致）"] = "不明（バージョン不一致）",
+        ["本地版本：未检测"] = "ローカルバージョン：未検出",
+        ["最新版本：未检查"] = "最新バージョン：未確認",
+        ["安装配置版本：未检测"] = "インストール設定バージョン：未検出",
+        ["本地版本尚未校验。选择正确游戏路径后点击“本地校验”或“刷新版本”。"] = "ローカルバージョンは未検証です。正しいゲームパスを選択し、「検証」または「再読込」を押してください。",
+        ["官方版本尚未检查。点击“刷新版本”查询官方版本信息。"] = "公式バージョンは未確認です。「再読込」を押すと公式バージョン情報を照会します。",
+        ["最新版本：{0}"] = "最新バージョン：{0}",
+        ["安装配置版本：{0} · 游戏脚本版本：{1}"] = "設定版：{0} · スクリプト版：{1}",
+        ["本地校验：{0}\n官方检查：{1}\n当前客户端：{2} · {3}"] = "ローカル検証：{0}\n公式確認：{1}\n現在のクライアント：{2} · {3}",
+        ["官方最新版本：{0} · {1}；{2}"] = "公式最新バージョン：{0} · {1}；{2}",
+        ["正在查询官方版本信息…"] = "公式バージョン情報を照会しています…",
+        ["正在读取本地版本信息…"] = "ローカルバージョン情報を読み取っています…",
+        ["本地校验失败：{0}"] = "ローカル検証に失敗しました：{0}",
+        ["正在下载并校验区服转换资料，请稍候…"] = "サーバー変換データをダウンロードして検証しています…",
+        ["游戏修复暂未开放：当前版本仅提供只读版本检查与本地校验，请使用官方启动器修复游戏。"] = "ゲーム修復は未対応です。このバージョンは読み取り専用のバージョン確認とローカル検証のみを提供します。公式ランチャーでゲームを修復してください。",
+        ["游戏更新暂未开放：当前版本仅提供只读版本检查，请使用官方启动器更新游戏。"] = "ゲーム更新は未対応です。このバージョンは読み取り専用のバージョン確認のみを提供します。公式ランチャーでゲームを更新してください。",
+        ["预下载暂未开放：当前版本仅提供只读版本检查。"] = "事前ダウンロードは未対応です。このバージョンは読み取り専用のバージョン確認のみを提供します。",
     };
 
     public static void SetLanguage(string? language)
@@ -266,24 +338,27 @@ public static class LocalizationService
         SetLanguage(language);
         if (CurrentLanguage == English)
         {
-            return "Fluent.RRA Air v0.2.0\n\n" +
-                "• Architecture rebuilt: launch, display/window, server conversion, client inspection, version check, backup inventory and diagnostics are separate modules connected through explicit boundaries. The UI only displays state and forwards events.\n" +
-                "• New read-only version check: shows the installed game version, the latest official version, and whether CN Global conversion metadata is published for the installed version.\n" +
-                "• Existing settings, config backups and conversion caches are reused as-is. A different module can change without forcing a full regression of the others.\n" +
-                "• All v0.1.1 capabilities remain: game launch and stop, channel conversion, resolution/window modes, themes, materials and Chinese / English / Japanese UI.";
+            return "Fluent.RRA Air v0.2.1 · What's new since v0.1.1\n\n" +
+                "• A brand-new Game Parameters page, laid out like Fluent.RRA: version info and everyday maintenance buttons top left, server switch top right, resolution and window settings below. Everything fits on one screen with no cut-off or crowding.\n" +
+                "• A clearer version area: it shows both the installed config version and the game script version. “Refresh” looks up the latest official version, and “Verify” checks that local game files and versions agree. Repair, Update and Preload are placeholders for now and remind you to use the official launcher.\n" +
+                "• Server Switch now includes “Server conversion data (optional download)” with a working “Download / Update data” button that fetches and checks the files needed for switching servers.\n" +
+                "• Clearer work behind the scenes: launching the game, window and resolution, server switching, file detection, version checks, backups and logs each look after their own part, so changing one area is less likely to affect the others and the app runs more steadily.\n" +
+                "• Launching and stopping the game, switching between the three servers, resolution and window modes, both themes, all three materials and the Chinese / English / Japanese interface are all kept. Existing settings, backups and conversion data carry over without reconfiguration.";
         }
         if (CurrentLanguage == Japanese)
         {
-            return "Fluent.RRA Air v0.2.0\n\n" +
-                "• アーキテクチャを再構築：起動、解像度／ウィンドウ、サーバー変換、クライアント認識、バージョン確認、バックアップ、診断を明確な境界で分離しました。UI は表示とイベント転送のみを担当します。\n" +
-                "• 読み取り専用のバージョン確認を追加：ローカルのゲーム版、公式の最新版、およびインストール済みバージョンの CN／Global 変換データが公開されているかを表示します。\n" +
-                "• 既存の設定、バックアップ、変換キャッシュはそのまま再利用します。1 つのモジュールを変更しても他機能への影響を最小限に抑えられます。\n" +
-                "• v0.1.1 の全機能を維持：ゲーム起動・終了、サーバー変換、解像度／ウィンドウモード、テーマ、素材、中国語／英語／日本語 UI。";
+            return "Fluent.RRA Air v0.2.1 · v0.1.1 からの更新\n\n" +
+                "• Fluent.RRA と同じ配置の新しい「ゲームパラメータ」ページ：左上にバージョン情報とよく使うメンテナンスボタン、右上にサーバー切替、下に解像度とウィンドウ設定を置き、すべてが画面内に収まるようになりました。\n" +
+                "• バージョン欄が見やすくなりました：インストール設定バージョンとゲームスクリプトバージョンを並べて表示します。「再読込」で公式の最新版を確認し、「検証」でローカルのファイルとバージョンの整合性を確認できます。修復・更新・事前取得ボタンは現在配置のみで、押すと公式ランチャーの利用を案内します。\n" +
+                "• サーバー切替に「サーバー変換データ（任意ダウンロード）」を追加し、「データをダウンロード / 更新」ボタンから切替に必要なファイルを取得して検証できるようになりました。\n" +
+                "• 裏側の役割を整理：ゲーム起動、ウィンドウと解像度、サーバー切替、ファイル認識、バージョン確認、バックアップ、ログがそれぞれ担当範囲を持ち、1 か所の変更が他へ影響しにくくなり、動作が安定しました。\n" +
+                "• ゲームの起動と終了、3 サーバーの切替、解像度とウィンドウモード、2 種類のテーマ、3 種類の素材、中国語 / 英語 / 日本語 UI はすべてそのままです。既存の設定、バックアップ、変換データも引き継がれます。";
         }
-        return "Fluent.RRA Air v0.2.0\n\n" +
-            "• 架构重构：启动游戏、分辨率与窗口、区服转换、客户端识别、版本检查、备份与日志诊断拆分为独立模块，通过明确边界协作；界面只负责显示与事件转发，维护单个模块不再牵动全部功能。\n" +
-            "• 新增只读版本检查：显示本地游戏版本、官方最新版本，以及当前版本是否已提供官服与国际服同版本转换资料。\n" +
-            "• 旧版用户设置、config.ini 备份与转换缓存原样沿用，无需重新选择路径或重新转换。\n" +
-            "• 完整保留 v0.1.1 能力：启动与结束游戏、三服转换、分辨率与窗口模式、双主题、三种材质与三语界面。";
+        return "Fluent.RRA Air v0.2.1 · 从 v0.1.1 以来的更新\n\n" +
+            "• 全新的“游戏参数”页，按 Fluent.RRA 的样式排布：上方左边是版本信息和常用维护按钮，右边是服务器切换，下方是分辨率和窗口设置。所有内容一屏显示，不再被截断，也不会挤在一起。\n" +
+            "• 版本栏更直观：同时显示安装配置版本和游戏脚本版本。“刷新版本”可查询官方最新版本，“本地校验”可检查本机游戏文件是否完整、版本是否一致。修复、更新、预下载按钮目前只占位置，点击会提示使用官方启动器。\n" +
+            "• 服务器切换新增“区服转换资料（可选下载）”，点击“下载 / 更新资料”即可获取并检查换服所需的文件。\n" +
+            "• 后台分工更清楚：启动游戏、窗口与分辨率、换服、文件识别、版本检查、备份和日志各自负责一块，改动其中一个功能不容易波及其他功能，运行更稳定。\n" +
+            "• 启动与结束游戏、三服切换、分辨率与窗口模式、两套主题、三种材质和中文 / English / 日本語界面全部保留；原有设置、备份和转换资料继续沿用，无需重新配置。";
     }
 }

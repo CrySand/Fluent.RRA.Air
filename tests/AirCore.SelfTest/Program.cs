@@ -65,7 +65,7 @@ internal static class Program
         Directory.CreateDirectory(root);
         try
         {
-            Equal("0.2.0", AirVersion.Current, "AirVersion.Current is 0.2.0");
+            Equal("0.2.1", AirVersion.Current, "AirVersion.Current is 0.2.1");
             TestDisplay();
             TestSettings(root);
             TestInstallation(root);
@@ -305,6 +305,20 @@ internal static class Program
         Check(noVersionEx is InvalidDataException, "Missing version markers raise InvalidDataException");
         var infoNoVersion = installation.Inspect(Path.Combine(noVersion, "YuanShen.exe"));
         Check(infoNoVersion is not null && infoNoVersion.InstalledVersion is null, "Inspect tolerates missing installed version");
+
+        var cnIdentity = installation.ReadVersionIdentity(Path.Combine(cnDir, "YuanShen.exe"));
+        Equal("7.2.0", cnIdentity.ConfigVersion, "Version identity reads config version");
+        Equal("7.2.0", cnIdentity.EffectiveVersion, "Version identity uses config version when ScriptVersion is absent");
+        Check(cnIdentity.ConfigValid && cnIdentity.Consistent, "Version identity without ScriptVersion is valid and consistent");
+
+        string conflictDir = Path.Combine(root, "install-version-conflict");
+        Directory.CreateDirectory(Path.Combine(conflictDir, "YuanShen_Data", "Persistent"));
+        File.WriteAllText(Path.Combine(conflictDir, "YuanShen.exe"), "");
+        File.WriteAllText(Path.Combine(conflictDir, "config.ini"), "[General]\r\nchannel=1\r\nsub_channel=1\r\ncps=mihoyo\r\ngame_version=7.2.0\r\n");
+        File.WriteAllText(Path.Combine(conflictDir, "YuanShen_Data", "Persistent", "ScriptVersion"), "7.3.0");
+        var conflictIdentity = installation.ReadVersionIdentity(Path.Combine(conflictDir, "YuanShen.exe"));
+        Check(conflictIdentity.ConfigValid && conflictIdentity.ScriptValid && !conflictIdentity.Consistent, "Version identity detects config/ScriptVersion mismatch");
+        Check(conflictIdentity.EffectiveVersion is null, "Version identity hides effective version on mismatch");
     }
 
     private static Exception? RecordExceptionSync(Action action)
@@ -606,6 +620,26 @@ internal static class Program
         provider.Throw = new HttpRequestException("模拟网络失败");
         var network = await CatchAsync(() => module.CheckVersionAsync(exe));
         Check(network is HttpRequestException, "Version check surfaces provider failures");
+
+        var localOk = module.ValidateLocal(exe);
+        Check(localOk.Success, "Local validation accepts a healthy Official CN client");
+        Equal("7.2.0", localOk.Version, "Local validation reports effective version");
+        Contains("客户端基础校验通过", localOk.Message, "Local validation reports success detail");
+
+        var localMissing = module.ValidateLocal(Path.Combine(root, "missing.exe"));
+        Check(!localMissing.Success, "Local validation rejects an invalid path");
+
+        var localConflict = module.ValidateLocal(Path.Combine(root, "install-version-conflict", "YuanShen.exe"));
+        Check(!localConflict.Success, "Local validation rejects config/ScriptVersion mismatch");
+        Contains("版本不一致", localConflict.Message, "Local validation explains version mismatch");
+
+        string badChannelDir = Path.Combine(root, "install-bad-channel");
+        Directory.CreateDirectory(Path.Combine(badChannelDir, "YuanShen_Data"));
+        File.WriteAllText(Path.Combine(badChannelDir, "YuanShen.exe"), "");
+        File.WriteAllText(Path.Combine(badChannelDir, "config.ini"), "[General]\r\nchannel=1\r\nsub_channel=0\r\ncps=mihoyo\r\ngame_version=7.2.0\r\n");
+        var localBadChannel = module.ValidateLocal(Path.Combine(badChannelDir, "YuanShen.exe"));
+        Check(!localBadChannel.Success, "Local validation rejects a channel/executable mismatch");
+        Contains("客户端渠道为", localBadChannel.Message, "Local validation explains channel mismatch");
     }
 
     private static void TestBackupAndLog(string root)
@@ -695,6 +729,9 @@ internal static class Program
             var report = await app.CheckVersionAsync();
             Equal("7.2.0", report.InstalledVersion, "Facade version check returns provider report");
             Equal(cnDir, provider.LastDirectory, "Facade version check inspects configured game path");
+
+            await app.DownloadServerProfileAsync();
+            Equal(1, profiles.DownloadCalls, "Facade forwards server profile download to profile service");
 
             // ApplyServerConversion persists target settings when conversion succeeds.
             app.ApplyServerConversion(new ServerConversionResult(
@@ -845,8 +882,16 @@ internal sealed class FakeProfileService : IChannelProfileService
     public ServerKind? LastPrepareTarget { get; private set; }
     public string? LastGameDirectory { get; private set; }
 
+    public int DownloadCalls { get; private set; }
+
     public Task<ChannelProfileStatus> GetStatusAsync(CancellationToken cancellationToken = default) =>
         Task.FromResult(Status);
+
+    public Task DownloadBilibiliSdkAsync()
+    {
+        DownloadCalls++;
+        return Task.CompletedTask;
+    }
 
     public Task<ChannelChange> PrepareAsync(ServerKind target, string gameDirectory, CancellationToken cancellationToken = default)
     {

@@ -49,7 +49,7 @@ internal static class ClientConverter
             throw new InvalidOperationException($"本地客户端版本 {installedVersion} 与官方 CN/Global 返回版本不一致：cn={cnBuild.Tag}, os={osBuild.Tag}；拒绝混用差异块。");
         SophonBuild sourceBuild = toGlobal ? cnBuild : osBuild, targetBuild = toGlobal ? osBuild : cnBuild;
         using var http = new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false, UseProxy = true, UseCookies = false }) { Timeout = TimeSpan.FromMinutes(5) };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("Fluent.RRA.Air/0.2.0 client-profile-converter");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("Fluent.RRA.Air/0.2.1 client-profile-converter");
         ParsedManifest cnManifest = await ReadManifestAsync(client, http, "cn", cnBuild).ConfigureAwait(false);
         ParsedManifest osManifest = await ReadManifestAsync(client, http, "os", osBuild).ConfigureAwait(false);
         string Key(string n) { int slash = n.IndexOf('/'); return slash >= 0 ? n[(slash + 1)..] : n; }

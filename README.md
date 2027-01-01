@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.2.0-38bdf8?style=flat-square" alt="Version v0.2.0">
+  <img src="https://img.shields.io/badge/version-v0.2.1-38bdf8?style=flat-square" alt="Version v0.2.1">
   <img src="https://img.shields.io/badge/platform-Windows%2010%202004%2B%20%C2%B7%20x64-2563eb?style=flat-square&logo=windows11&logoColor=white" alt="Windows 10 2004+ x64">
   <img src="https://img.shields.io/badge/UI-WinUI%203%20%C2%B7%20Windows%20App%20SDK%202.7.2-6366f1?style=flat-square" alt="WinUI 3 · Windows App SDK 2.7.2">
   <img src="https://img.shields.io/badge/.NET-10%20self--contained-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET 10 self-contained">
@@ -13,16 +13,16 @@
 
 ## 📖 简介 / Introduction
 
-**Fluent.RRA Air** 是面向 Windows 10/11 x64 的轻量原神桌面启动器，延续 **Fluent.RRA** 的界面语言与视觉风格。它专注于：**启动游戏**、**切换服务器**、**分辨率与窗口模式**，并在 v0.2.0 新增只读的**版本检查**能力。窗口与分辨率调整、版本状态都放在同一套清晰、克制的界面里。
+**Fluent.RRA Air** 是面向 Windows 10/11 x64 的轻量原神桌面启动器，延续 **Fluent.RRA** 的界面语言与视觉风格。它专注于：**启动游戏**、**切换服务器**、**分辨率与窗口模式**，提供只读的**版本检查**与**本地校验**能力。v0.2.1 起“游戏参数”页按 Fluent.RRA 的布局重新排布：版本与维护、服务器切换、分辨率与窗口一屏看全。
 
 从 **v0.2.0** 起，Air 采用前后端分离的模块化架构：核心能力位于独立的 `AirCore` 类库，界面只负责显示与事件转发；启动、画面、区服转换、客户端识别、版本检查、备份与日志诊断各自拥有明确边界，维护其中一个模块不再牵动全部功能。
 
 它的两套独立美术主题是 **绯樱梦色 Sakura Reverie**（珍珠樱粉、淡紫薄雾、莓玫瑰与兰花紫）与 **星夜幻境 Starry Nocturne**（靛蓝暗部、群青到暮紫、极光青与薰衣草），支持简体中文、English 与 日本語。
 
-**Fluent.RRA Air** is a lightweight Genshin Impact desktop launcher for Windows 10/11 x64, sharing the visual language of Fluent.RRA. It focuses on **launching the game**, **switching servers**, **resolution and window modes**, plus a read-only **version check** added in v0.2.0. Since v0.2.0 the backend lives in the separate `AirCore` library with seven independent modules; the WinUI layer only renders state and forwards events.
+**Fluent.RRA Air** is a lightweight Genshin Impact desktop launcher for Windows 10/11 x64, sharing the visual language of Fluent.RRA. It focuses on **launching the game**, **switching servers**, **resolution and window modes**, plus read-only **version check and local verification**. Since v0.2.1 the Game Parameters page follows the Fluent.RRA layout: version and maintenance, server switch, and resolution and window settings all fit on one screen. Since v0.2.0 the backend lives in the separate `AirCore` library with seven independent modules; the WinUI layer only renders state and forwards events.
 
 > [!NOTE]
-> 当前版本 **v0.2.0**。旧版用户的设置、`config.ini` 备份与客户端转换缓存会原样沿用，无需重新配置或重新转换。
+> 当前版本 **v0.2.1**。旧版用户的设置、`config.ini` 备份与客户端转换缓存会原样沿用，无需重新配置或重新转换。
 
 ## ✨ 亮点 / Highlights
 
@@ -31,7 +31,7 @@
 | 🚀 | **启动与运行** | 选择 `YuanShen.exe` 或 `GenshinImpact.exe` 后按需启动，实时显示运行状态、游戏 PID 与日志；可随时结束本次游戏会话。 |
 | 🪟 | **分辨率与窗口** | 沿用游戏内设置，或选择窗口化、无边框窗口、全屏、独占全屏；可指定 1280×720 至 3840×2160 预设或自定义宽高，并在页面上直接预览启动参数。仅下次启动生效。 |
 | 🔁 | **三服切换** | **官方服（国服）**、**B服（Bilibili）**、**国际服（Global）**，外加不修改 `config.ini` 的自动模式。国服官服与 B 服切换渠道配置；国际服通过官方客户端差异完成内容转换。 |
-| 🧭 | **版本检查（只读）** | 在“游戏参数”页读取本地游戏版本，对照官方国服 / 国际服最新版本，并说明当前版本是否已具备官服与国际服同版本转换资料。不会自动下载或替换游戏客户端。 |
+| 🧭 | **版本检查（只读）** | 在“游戏参数”页读取本地游戏版本，对照官方国服 / 国际服最新版本，并说明当前版本是否已具备官服与国际服同版本转换资料。v0.2.1 起可一键“刷新版本”“本地校验”，并可下载 / 更新区服转换资料；不会自动替换或修复游戏客户端。 |
 | 💾 | **有备份的修改** | `config.ini` 修改前先写入备份，失败回滚；国际服客户端转换在隔离目录逐文件校验后才提交，旧文件保留在本地转换备份中。 |
 | 🎨 | **绯樱梦色 · 默认浅色** | 珍珠樱粉渐变到淡紫薄雾，原创飘瓣与光斑叠层；莓玫瑰主按钮、兰花紫强调与浅底深字日志。 |
 | 🌌 | **星夜幻境 · 可选深色** | 靛蓝暗部、蓝紫至暮紫夜空与原创星幕；薰衣草主按钮、极光青强调与暖白文字，支持跟随系统。 |
@@ -41,14 +41,14 @@
 
 ## 🖼️ 界面预览 / Gallery
 
-以下画面取自 **Fluent.RRA Air** v0.1.0 实机窗口（1280×720）；v0.2.0 沿用同一视觉语言，并在“游戏参数”页新增“版本检查”卡片。
+以下画面取自 **Fluent.RRA Air** v0.2.1 实机窗口（约 1280×720）；“游戏参数”页已按 Fluent.RRA 原版布局重新排布。
 
 ### 🌸 绯樱梦色 · 默认浅色
 
 | 🏠 主页 | 🎮 游戏参数 |
 | :---: | :---: |
 | ![主页：启动与运行状态](docs/assets/air-home-light.png) | ![游戏参数：客户端、服务器切换、分辨率与窗口](docs/assets/air-game-setup.png) |
-| 启动、结束与运行日志集中在清透珍珠面板，空闲保持静默。 | 选择客户端路径，切换服务器，设置窗口模式与分辨率；v0.2.0 在此页新增版本检查。 |
+| 启动、结束与运行日志集中在清透珍珠面板，空闲保持静默。 | 选择客户端路径，切换服务器，设置窗口模式与分辨率；v0.2.1 起一屏展示版本维护、服务器切换与分辨率设置。 |
 
 | ⚙️ 设置 | 🌏 English Settings |
 | :---: | :---: |
@@ -68,15 +68,15 @@
 
 从 **[Releases](https://github.com/CrySand/Fluent.RRA.Air/releases/latest)** 选择任一方式：
 
-- **安装器（推荐）**：运行 `Fluent.RRA.Air-Setup-v0.2.0-win-x64.exe`，按用户安装到 `%LOCALAPPDATA%\Programs\Fluent.RRA.Air`，无需管理员权限；沿用 v0.1.x 的同一 `AppId` 与安装目录，升级时保留程序目录中的设置、备份与转换缓存。安装器启动时不会自动打开任何 HTML 或页面。
-- **便携版**：下载 `Fluent.RRA.Air-v0.2.0-win-x64-portable.zip`，解压到可写目录后运行 `Fluent.RRA.Air.exe`。
+- **安装器（推荐）**：运行 `Fluent.RRA.Air-Setup-v0.2.1-win-x64.exe`，按用户安装到 `%LOCALAPPDATA%\Programs\Fluent.RRA.Air`，无需管理员权限；沿用 v0.1.x 的同一 `AppId` 与安装目录，升级时保留程序目录中的设置、备份与转换缓存。安装器启动时不会自动打开任何 HTML 或页面。
+- **便携版**：下载 `Fluent.RRA.Air-v0.2.1-win-x64-portable.zip`，解压到可写目录后运行 `Fluent.RRA.Air.exe`。
 
-> 使用说明书：[文字版](docs/UserManual-v0.2.0.md)
-> 更新公告：[v0.1.1 → v0.2.0](docs/Release-Announcement-v0.1.1-to-v0.2.0.md)
+> 使用说明书：[文字版](docs/UserManual-v0.2.1.md)
+> 更新公告：[v0.1.1 → v0.2.1](docs/Release-Announcement-v0.1.1-to-v0.2.1.md)
 
 1. 首次启动进入 **游戏参数**，点击 **选择游戏路径**，选择国服 `YuanShen.exe` 或国际服 `GenshinImpact.exe`。
 2. 应用会读取当前可执行文件与 `config.ini` 的渠道，并据此显示“当前生效”的服务器。
-3. 在 **版本检查** 卡片点击 **检查版本**，可查看本地版本、官方最新版本与同版本转换资料是否已发布。该操作只读取信息，不会修改游戏文件。
+3. 在“游戏参数”页点击版本栏下的 **刷新版本** 可查询官方最新版本；点击 **本地校验** 可检查本机游戏文件、安装配置版本与游戏脚本版本是否一致。两项操作都只读取信息，不会修改游戏文件。
 4. 在 **服务器切换** 选择目标区服，点击 **转换**。国服官服与 B 服的切换是配置写入，不检查游戏版本；B 服首次转换会下载并校验约 155 MiB 的官方运行库。国际服会按本地已安装版本读取官方 CN / Global 同版本清单并下载校验差异块，不再要求跟随当前官方主分支版本；如果官方尚未提供该版本，会在改动任何游戏文件前说明原因并停止。客户端体积较大，请预留足够磁盘空间与时间。
 5. 在 **分辨率与窗口** 选择窗口模式；需要时打开 **指定游戏分辨率** 并选择预设或填写宽高。启动参数预览仅对下次启动生效。
 6. 回到 **主页** 点击 **启动游戏**。首次启动会按需弹出 UAC 提示以启动管理员 Helper，请核对程序路径；游戏结束或点击 **结束游戏** 后 Helper 自动退出。
@@ -131,16 +131,17 @@
 
 ### 🧭 版本检查（GameMaintenance）
 
-| 状态 | 含义 |
+“游戏参数”页上方的版本栏会同时显示 **安装配置版本**（`config.ini` 的 `game_version=`）与 **游戏脚本版本**（`YuanShen_Data` / `GenshinImpact_Data` 下的 `Persistent\ScriptVersion`）。两者不一致时，本地版本会提示“未知（版本不一致）”。
+
+| 按钮 | 作用 |
 |---|---|
-| **本地版本** | 从游戏目录 `config.ini` 的 `game_version=` 读取；缺失时回退到 `YuanShen_Data` / `GenshinImpact_Data` 下的 `Persistent\ScriptVersion`。 |
-| **官方最新版本** | 只读查询官方国服与国际服分支当前版本号，用于对比。 |
-| **已是最新版本** | 本地版本不低于官方已有版本。 |
-| **官方已有新版本，可按需更新游戏** | 官方最新版本高于本地版本；Air 只提示，更新仍通过官方启动器完成。 |
-| **同版本转换资料** | 分别检查官方国服与国际服是否为当前已安装版本提供构建资料，决定当前版本能否执行国际服 ↔ 国服客户端转换。 |
+| **刷新版本** | 只读查询官方国服与国际服分支当前版本号，对照本地版本给出“已是最新版本 / 官方已有新版本 / 官方未提供当前版本的构建资料”，并说明当前版本是否已提供国际服同版本转换资料。 |
+| **本地校验** | 只读检查客户端可执行文件、`config.ini`、渠道映射（国服官服 1/1、B服 14/0、国际服 1/0）、版本一致性与数据目录。 |
+| **修复游戏 / 更新游戏 / 预下载** | 本版仅保留按钮位置；点击会提示使用官方启动器。更新按钮仅在官方已有新版本时可点击。 |
 
 - 版本检查完全只读：只查询元数据并读取本地文件，不修改任何游戏文件，也不代替官方启动器下载或修复客户端。
-- `GameMaintenanceModule` 已作为独立后端模块存在，后续的客户端下载或修复能力可在同一模块边界内接入，不影响启动、画面与区服转换模块。
+- 服务器切换卡片内的“区服转换资料（可选下载）”提供 **下载 / 更新资料** 按钮，用于下载并校验 B 服切换所需的官方运行库。
+- `GameMaintenanceModule` 仍作为独立后端模块存在；后续若接入客户端下载或修复能力，可在同一模块边界内完成，不影响启动、画面与区服转换模块。
 
 ### 💾 备份（Backup）与 🩺 诊断（Diagnostics）
 
@@ -211,7 +212,7 @@ dotnet build Fluent.RRA.Air.csproj -c Release -p:Platform=x64
 自检与版本检查：
 
 ```powershell
-# 七个核心模块与组合根自检（218 项断言）
+# 七个核心模块与组合根自检（232 项断言）
 dotnet run --project tests\AirCore.SelfTest\AirCore.SelfTest.csproj -c Release
 
 # MetaService 基础自检与版本
@@ -256,4 +257,4 @@ dotnet run --project tests\AirCore.SelfTest\AirCore.SelfTest.csproj -c Release
 - 界面字体使用 **MiSans Regular**，等宽日志字体使用 **Cascadia Mono**；字体文件与相关许可说明位于 `Assets\Fonts\`。
 - 游戏名称、区服清单与客户端下载内容归其各自权利人所有；本项目仅提供本地启动与客户端/渠道切换工具。
 
-<p align="center"><sub>Fluent.RRA Air · 模块化重构与版本检查 · v0.2.0</sub></p>
+<p align="center"><sub>Fluent.RRA Air · 轻量启动与转服 · v0.2.1</sub></p>

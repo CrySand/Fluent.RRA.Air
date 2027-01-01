@@ -82,6 +82,70 @@ public sealed class GameInstallationModule
         throw new InvalidDataException("无法动态读取本地游戏版本（game_version / ScriptVersion）。");
     }
 
+    /// <summary>
+    /// Reads the two version markers used by the maintenance card:
+    /// config.ini game_version and &lt;Data&gt;\Persistent\ScriptVersion.
+    /// </summary>
+    public VersionIdentity ReadVersionIdentity(string? gameExecutablePath)
+    {
+        if (string.IsNullOrWhiteSpace(gameExecutablePath) || !File.Exists(gameExecutablePath))
+            return new VersionIdentity(null, null, null, false, false, false);
+
+        string executablePath = Path.GetFullPath(gameExecutablePath);
+        string directory = Path.GetDirectoryName(executablePath)!;
+
+        string? configVersion = null;
+        try
+        {
+            string config = Path.Combine(directory, "config.ini");
+            if (File.Exists(config))
+            {
+                foreach (string raw in File.ReadLines(config))
+                {
+                    string line = raw.Trim();
+                    if (!line.StartsWith("game_version=", StringComparison.OrdinalIgnoreCase)) continue;
+                    string value = line["game_version=".Length..].Trim();
+                    configVersion = string.IsNullOrEmpty(value) ? null : value;
+                    break;
+                }
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+
+        string? scriptVersion = null;
+        try
+        {
+            string dataDirectory = Path.GetFileName(executablePath).Equals("GenshinImpact.exe", StringComparison.OrdinalIgnoreCase)
+                ? "GenshinImpact_Data"
+                : "YuanShen_Data";
+            string marker = Path.Combine(directory, dataDirectory, "Persistent", "ScriptVersion");
+            if (File.Exists(marker))
+            {
+                string value = File.ReadAllText(marker).Trim();
+                scriptVersion = string.IsNullOrEmpty(value) ? null : value;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+
+        bool configValid = Version.TryParse(configVersion, out Version? configParsed);
+        bool scriptValid = Version.TryParse(scriptVersion, out Version? scriptParsed);
+        bool consistent = true;
+        if (configValid && scriptValid)
+        {
+            consistent = NormalizeVersion(configParsed!) == NormalizeVersion(scriptParsed!);
+        }
+
+        string? effective = null;
+        if (configValid && scriptValid && !consistent) effective = null;
+        else if (configValid) effective = configVersion;
+        else if (scriptValid) effective = scriptVersion;
+
+        return new VersionIdentity(configVersion, scriptVersion, effective, configValid, scriptValid, consistent);
+    }
+
+    private static Version NormalizeVersion(Version version) =>
+        new(version.Major, version.Minor, Math.Max(version.Build, 0), Math.Max(version.Revision, 0));
+
     public string FormatChannelSummary(GameClientInfo info)
     {
         if (string.IsNullOrEmpty(info.Channel) && string.IsNullOrEmpty(info.SubChannel) && string.IsNullOrEmpty(info.Cps))

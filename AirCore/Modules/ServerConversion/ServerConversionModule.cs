@@ -33,6 +33,8 @@ public sealed class ServerConversionModule
     public Task<ChannelProfileStatus> GetProfileStatusAsync(CancellationToken cancellationToken = default) =>
         profileService.GetStatusAsync(cancellationToken);
 
+    public Task DownloadBilibiliSdkAsync() => profileService.DownloadBilibiliSdkAsync();
+
     public async Task<ServerConversionResult> ConvertAsync(
         ServerConversionRequest request,
         IProgress<ServerConversionProgress>? progress = null,

@@ -122,5 +122,7 @@ public sealed class AirApplication : IAsyncDisposable
     public Task<GameVersionReport> CheckVersionAsync(CancellationToken cancellationToken = default) =>
         Maintenance.CheckVersionAsync(Settings.GamePath, cancellationToken);
 
+    public Task DownloadServerProfileAsync() => ServerConversion.DownloadBilibiliSdkAsync();
+
     public ValueTask DisposeAsync() => Launch.DisposeAsync();
 }

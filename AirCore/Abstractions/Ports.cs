@@ -35,6 +35,7 @@ public interface IClientConverter
 public interface IChannelProfileService
 {
     Task<ChannelProfileStatus> GetStatusAsync(CancellationToken cancellationToken = default);
+    Task DownloadBilibiliSdkAsync();
     Task<ChannelChange> PrepareAsync(ServerKind target, string gameDirectory, CancellationToken cancellationToken = default);
     void Rollback(ChannelChange? change);
     void Commit(ChannelChange? change);

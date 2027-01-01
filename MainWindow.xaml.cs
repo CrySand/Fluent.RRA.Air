@@ -93,6 +93,10 @@ public sealed partial class MainWindow : Window
     private bool windowClosed;
     private bool launchInputsEnabled = true;
     private bool serverConvertBusy;
+    private bool serverProfileBusy;
+    private bool officialChecking;
+    private bool versionVerifying;
+    private bool officialAutoCheckAttempted;
     private bool serverProfileReady;
     private bool serverProfileGlobalConversionAvailable;
     private string serverProfileGlobalConversionReason = "正在检查国际服客户端转换资料…";
@@ -204,7 +208,8 @@ public sealed partial class MainWindow : Window
         UpdateResolutionEnabled();
         UpdateArgumentPreview();
         UpdateServerConvertState();
-        UpdateVersionCheckEnabled();
+        UpdateMaintenanceButtons();
+        UpdateVersionSummary();
     }
 
     private void RefreshChoiceLabels()
@@ -338,8 +343,8 @@ public sealed partial class MainWindow : Window
             : LocalizationService.F("当前游戏路径：{0}", settings.GamePath));
         UpdateArgumentPreview();
         UpdateServerConvertState();
-        UpdateVersionCheckEnabled();
-        UpdateVersionStatus();
+        UpdateMaintenanceButtons();
+        UpdateVersionSummary();
     }
 
     private void OnServerChanged(object sender, SelectionChangedEventArgs e)
@@ -363,14 +368,14 @@ public sealed partial class MainWindow : Window
             serverProfileGlobalConversionAvailable = status.GlobalConversionAvailable;
             serverProfileGlobalConversionReason = string.IsNullOrWhiteSpace(status.GlobalConversionReason)
                 ? "国际服客户端差异资料尚未发布" : status.GlobalConversionReason;
-            serverProfileFeedback = $"清单 {status.Revision} · 运行库 {status.Version} · 约 {status.ArchiveBytes / 1048576.0:0} MiB · {status.State}";
+            serverProfileFeedback = $"清单 {status.Revision} · PCGameSDK {status.Version} · 约 {status.ArchiveBytes / 1048576.0:0} MiB · {status.State}";
         }
         catch (Exception ex)
         {
             serverProfileReady = false;
             serverProfileGlobalConversionAvailable = false;
             serverProfileGlobalConversionReason = ex.Message;
-            serverProfileFeedback = "转换资料不可用：" + ex.Message;
+            serverProfileFeedback = "资料清单不可用：" + ex.Message;
         }
         UpdateServerConvertState();
     }
@@ -378,7 +383,7 @@ public sealed partial class MainWindow : Window
     private void UpdateServerConvertState()
     {
         if (ServerCombo is null || ServerConvertButton is null || ServerHintText is null || CurrentServerText is null) return;
-        bool canInteract = launchInputsEnabled && !app.Launch.IsRunning && !startInProgress && !serverConvertBusy;
+        bool canInteract = launchInputsEnabled && !app.Launch.IsRunning && !startInProgress && !serverConvertBusy && !serverProfileBusy;
         ServerCombo.IsEnabled = canInteract;
         var pendingChoice = ServerChoices.FirstOrDefault(c => c.Id == pendingServerBranch);
         bool targetAvailable = pendingServerIndex != 3 && (pendingChoice?.Enabled ?? false) ||
@@ -386,6 +391,8 @@ public sealed partial class MainWindow : Window
         ServerConvertButton.IsEnabled = canInteract && pendingServerIndex != settings.ServerIndex && targetAvailable;
         if (serverConvertBusy)
             ServerHintText.Text = LocalizationService.T("正在转换服务器，请稍候…");
+        else if (serverProfileBusy)
+            ServerHintText.Text = LocalizationService.T("正在下载并校验区服转换资料，请稍候…");
         else if (!string.IsNullOrWhiteSpace(serverConvertFeedback))
             ServerHintText.Text = serverConvertFeedback;
         else if (pendingServerIndex == 3 && !serverProfileGlobalConversionAvailable)
@@ -397,12 +404,45 @@ public sealed partial class MainWindow : Window
             ServerHintText.Text = LocalizationService.T("切换服务器（官服 / B服 / 国际服）");
         CurrentServerText.Text = LocalizationService.F("当前生效：{0}", LocalizationService.T(Servers[settings.ServerIndex].Label));
         if (ServerProfileStatusText is not null)
-            ServerProfileStatusText.Text = serverProfileFeedback ?? LocalizationService.T("正在检查转换资料…");
+            ServerProfileStatusText.Text = serverProfileFeedback ?? LocalizationService.T("正在检查云端资料清单…");
+        if (ServerProfileDownloadButton is not null && ServerProfileProgress is not null)
+        {
+            ServerProfileDownloadButton.IsEnabled = launchInputsEnabled && !app.Launch.IsRunning && !startInProgress &&
+                !serverProfileBusy && !serverConvertBusy && !serverProfileReady;
+            ServerProfileDownloadButton.Content = serverProfileBusy
+                ? LocalizationService.T("下载中…")
+                : LocalizationService.T("下载 / 更新资料");
+            ServerProfileProgress.Visibility = serverProfileBusy ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
+
+    private async void OnDownloadServerProfileClick(object sender, RoutedEventArgs e)
+    {
+        if (serverProfileBusy || serverConvertBusy || app.Launch.IsRunning || startInProgress) return;
+        serverProfileBusy = true;
+        serverProfileFeedback = LocalizationService.T("正在连接官方下载源并校验完整 x64 SDK，请保持网络连接…");
+        UpdateServerConvertState();
+        try
+        {
+            await app.DownloadServerProfileAsync();
+            app.Log.Append("[区服资料] B 服完整 SDK 已下载、解压并通过树哈希与插件 SHA-256 校验，可供转换使用。");
+        }
+        catch (Exception ex)
+        {
+            serverProfileFeedback = LocalizationService.T("下载失败：") + ex.Message;
+            app.Log.Append("[区服资料] " + serverProfileFeedback);
+        }
+        serverProfileBusy = false;
+        if (serverProfileFeedback?.StartsWith(LocalizationService.T("下载失败："), StringComparison.Ordinal) != true)
+            await RefreshServerProfileStatusAsync();
+        else
+            UpdateServerConvertState();
+        UpdateServerConvertState();
     }
 
     private async void OnConvertServerClick(object sender, RoutedEventArgs e)
     {
-        if (serverConvertBusy || app.Launch.IsRunning || startInProgress) return;
+        if (serverConvertBusy || serverProfileBusy || app.Launch.IsRunning || startInProgress) return;
         int target = pendingServerIndex;
         int active = settings.ServerIndex;
         if (target == active)
@@ -419,7 +459,8 @@ public sealed partial class MainWindow : Window
                 serverConvertFeedback = null;
                 UpdateServerConvertState();
             }
-            UpdateVersionCheckEnabled();
+            UpdateMaintenanceButtons();
+            UpdateVersionSummary();
             return;
         }
         if (target == 3 && !serverProfileGlobalConversionAvailable)
@@ -537,9 +578,11 @@ public sealed partial class MainWindow : Window
                 ToolTipService.SetToolTip(BrowseButton, LocalizationService.F("当前游戏路径：{0}", settings.GamePath));
                 serverConvertFeedback = $"转换已完成：{targetLabel}。";
                 lastVersionReport = null;
+                officialAutoCheckAttempted = false;
+                RepairStatusText.Text = LocalizationService.T("尚未扫描游戏文件。");
                 UpdateServerConvertState();
-                UpdateVersionStatus();
-                UpdateVersionCheckEnabled();
+                UpdateVersionSummary();
+                UpdateMaintenanceButtons();
                 if (!windowClosed)
                 {
                     string doneText = target switch
@@ -615,13 +658,13 @@ public sealed partial class MainWindow : Window
             SetLaunchInputsEnabled(!app.Launch.IsRunning);
             StartButton.IsEnabled = !app.Launch.IsRunning && !startInProgress;
             UpdateServerConvertState();
-            UpdateVersionCheckEnabled();
+            UpdateMaintenanceButtons();
         }
     }
 
     private async void OnBrowseClick(object sender, RoutedEventArgs e)
     {
-        if (app.Launch.IsRunning || startInProgress || serverConvertBusy) return;
+        if (app.Launch.IsRunning || startInProgress || serverConvertBusy || serverProfileBusy) return;
         try
         {
             var picker = new FileOpenPicker();
@@ -650,11 +693,14 @@ public sealed partial class MainWindow : Window
             SaveSettings();
             serverConvertFeedback = null;
             lastVersionReport = null;
+            officialAutoCheckAttempted = false;
+            HideMaintenanceNotice();
+            RepairStatusText.Text = LocalizationService.T("尚未扫描游戏文件。");
             app.Log.Append($"已选择游戏路径：{file.Path}");
             app.AppendCurrentChannelSummary(file.Path);
             UpdateServerConvertState();
-            UpdateVersionStatus();
-            UpdateVersionCheckEnabled();
+            UpdateVersionSummary();
+            UpdateMaintenanceButtons();
         }
         catch (Exception ex)
         {
@@ -711,10 +757,6 @@ public sealed partial class MainWindow : Window
             StopButton.IsEnabled = false;
             SetLaunchInputsEnabled(true);
         }
-        finally
-        {
-            UpdateVersionCheckEnabled();
-        }
     }
 
     private void OnLaunchSessionEnded()
@@ -727,23 +769,24 @@ public sealed partial class MainWindow : Window
             StopButton.IsEnabled = false;
             SetLaunchInputsEnabled(true);
             StatusText.Text = LocalizationService.T("状态：已停止，可重新启动");
-            UpdateVersionCheckEnabled();
+            UpdateMaintenanceButtons();
         });
     }
 
     private void SetLaunchInputsEnabled(bool enabled)
     {
         launchInputsEnabled = enabled;
+        GamePathBox.IsEnabled = enabled;
         BrowseButton.IsEnabled = enabled;
-        ServerCombo.IsEnabled = enabled && !serverConvertBusy;
+        ServerCombo.IsEnabled = enabled && !serverConvertBusy && !serverProfileBusy;
         ServerConvertButton.IsEnabled = false;
         LanguageCombo.IsEnabled = enabled;
         ThemeCombo.IsEnabled = enabled;
         MaterialCombo.IsEnabled = enabled;
         VersionNotesButton.IsEnabled = enabled;
-        CheckVersionButton.IsEnabled = enabled && !startInProgress && !serverConvertBusy;
         UpdateResolutionEnabled();
-        if (enabled) UpdateServerConvertState();
+        UpdateServerConvertState();
+        UpdateMaintenanceButtons();
     }
 
     private async void OnStopClick(object sender, RoutedEventArgs e)
@@ -751,25 +794,31 @@ public sealed partial class MainWindow : Window
         await app.StopGameAsync(true, "用户请求结束游戏");
     }
 
-    private void UpdateVersionCheckEnabled()
+    private void UpdateMaintenanceButtons()
     {
-        if (CheckVersionButton is null) return;
-        CheckVersionButton.IsEnabled = launchInputsEnabled && !app.Launch.IsRunning && !startInProgress && !serverConvertBusy;
+        if (CheckUpdateButton is null || RepairGameButton is null || UpdateGameButton is null ||
+            PredownloadButton is null || VerifyGameVersionButton is null) return;
+        bool enabled = launchInputsEnabled && !app.Launch.IsRunning && !startInProgress &&
+                       !serverConvertBusy && !serverProfileBusy && !officialChecking && !versionVerifying;
+        CheckUpdateButton.IsEnabled = enabled;
+        VerifyGameVersionButton.IsEnabled = enabled;
+        RepairGameButton.IsEnabled = enabled;
+        UpdateGameButton.IsEnabled = enabled && (lastVersionReport?.HasUpdate ?? false);
+        PredownloadButton.IsEnabled = false;
     }
 
-    private void UpdateVersionStatus()
+    private string LatestDisplay(GameVersionReport? report)
     {
-        if (GameVersionStatusText is null) return;
-        if (lastVersionReport is null)
-        {
-            GameVersionStatusText.Text = LocalizationService.T("选择游戏路径后可检查版本");
-            return;
-        }
-        var report = lastVersionReport;
-        string latest = report.LatestCn is { Length: > 0 } && report.LatestOs is { Length: > 0 } &&
-                        !string.Equals(report.LatestCn, report.LatestOs, StringComparison.Ordinal)
+        if (report is null) return LocalizationService.T("未检查");
+        bool cn = !string.IsNullOrWhiteSpace(report.LatestCn);
+        bool os = !string.IsNullOrWhiteSpace(report.LatestOs);
+        return cn && os && !string.Equals(report.LatestCn, report.LatestOs, StringComparison.OrdinalIgnoreCase)
             ? $"{report.LatestCn} / {report.LatestOs}"
-            : report.LatestCn ?? report.LatestOs ?? LocalizationService.T("未知");
+            : report.LatestCn ?? report.LatestOs ?? LocalizationService.T("未检查");
+    }
+
+    private string FormatVersionStatusSummary(GameVersionReport report, string latest)
+    {
         string status = report.IsLatest
             ? LocalizationService.T("已是最新版本")
             : report.HasUpdate
@@ -778,35 +827,212 @@ public sealed partial class MainWindow : Window
         string conversion = report.CanConvertBetweenRegions
             ? LocalizationService.T("官服与国际服同版本资料均已提供")
             : LocalizationService.T("国际服同版本资料暂不完整");
-        GameVersionStatusText.Text = LocalizationService.F(
+        return LocalizationService.F(
             "本地版本：{0} · 官方最新：{1} · {2}；{3}",
             report.InstalledVersion, latest, status, conversion);
     }
 
-    private async void OnCheckVersionClick(object sender, RoutedEventArgs e)
+    private void UpdateVersionSummary()
     {
+        if (LocalVersionText is null || LatestVersionText is null || InstallVersionDetailText is null)
+            return;
+
+        var identity = app.Installation.ReadVersionIdentity(settings.GamePath);
+        string localDisplay;
+        if (identity.ConfigValid && identity.ScriptValid && !identity.Consistent)
+            localDisplay = LocalizationService.T("未知（版本不一致）");
+        else if (identity.EffectiveVersion is { Length: > 0 })
+            localDisplay = identity.EffectiveVersion;
+        else
+            localDisplay = LocalizationService.T("未检测");
+        string configDisplay = identity.ConfigVersion is null
+            ? LocalizationService.T("未检测")
+            : identity.ConfigValid ? identity.ConfigVersion : LocalizationService.T("无效");
+        string scriptDisplay = identity.ScriptVersion is null
+            ? LocalizationService.T("未检测")
+            : identity.ScriptValid ? identity.ScriptVersion : LocalizationService.T("无效");
+        string latestDisplay = LatestDisplay(lastVersionReport);
+
+        LocalVersionText.Text = LocalizationService.F("本地版本：{0}", localDisplay);
+        LatestVersionText.Text = LocalizationService.F("最新版本：{0}", latestDisplay);
+        InstallVersionDetailText.Text = LocalizationService.F(
+            "安装配置版本：{0} · 游戏脚本版本：{1}", configDisplay, scriptDisplay);
+
+        if (VersionStatusText is not null)
+        {
+            VersionStatusText.Text = identity.ConfigVersion is null && identity.ScriptVersion is null
+                ? LocalizationService.T("本地版本尚未校验。选择正确游戏路径后点击“本地校验”或“刷新版本”。")
+                : LocalizationService.F("本地版本：{0}", localDisplay);
+        }
+        if (OfficialStatusText is not null)
+        {
+            if (lastVersionReport is null)
+            {
+                OfficialStatusText.Text = LocalizationService.T("官方版本尚未检查。点击“刷新版本”查询官方版本信息。");
+            }
+            else
+            {
+                string status = lastVersionReport.IsLatest
+                    ? LocalizationService.T("已是最新版本")
+                    : lastVersionReport.HasUpdate
+                        ? LocalizationService.T("官方已有新版本，可按需更新游戏")
+                        : LocalizationService.T("官方未提供当前版本的构建资料");
+                string conversion = lastVersionReport.CanConvertBetweenRegions
+                    ? LocalizationService.T("官服与国际服同版本资料均已提供")
+                    : LocalizationService.T("国际服同版本资料暂不完整");
+                OfficialStatusText.Text = LocalizationService.F(
+                    "官方最新版本：{0} · {1}；{2}", latestDisplay, status, conversion);
+            }
+        }
+
+        if (VersionInfoButton is not null)
+        {
+            var info = app.Installation.Inspect(settings.GamePath);
+            string clientName = info?.ExecutableName ?? LocalizationService.T("未选择客户端");
+            string channelLabel = info is null ? LocalizationService.T("未知")
+                : LocalizationService.T(ServerCatalog.LabelKey(info.EffectiveServer));
+            ToolTipService.SetToolTip(VersionInfoButton, LocalizationService.F(
+                "本地校验：{0}\n官方检查：{1}\n当前客户端：{2} · {3}",
+                VersionStatusText?.Text ?? "", OfficialStatusText?.Text ?? "", clientName, channelLabel));
+        }
+    }
+
+    private void ShowMaintenanceNotice(string text, bool log = true)
+    {
+        if (MaintenanceNoticeText is not null && MaintenanceNoticeBorder is not null)
+        {
+            MaintenanceNoticeText.Text = text;
+            MaintenanceNoticeBorder.Visibility = Visibility.Visible;
+        }
+        if (log) app.Log.Append("[维护] " + text);
+    }
+
+    private void HideMaintenanceNotice()
+    {
+        if (MaintenanceNoticeBorder is not null)
+            MaintenanceNoticeBorder.Visibility = Visibility.Collapsed;
+    }
+
+    private void TryAutoCheckOfficialVersion()
+    {
+        if (officialAutoCheckAttempted || officialChecking || serverConvertBusy || serverProfileBusy || startInProgress)
+            return;
+        if (!app.Installation.IsSupportedExecutable(settings.GamePath)) return;
+        officialAutoCheckAttempted = true;
+        DispatcherQueue.TryEnqueue(() => OnCheckUpdateClick(this, new RoutedEventArgs()));
+    }
+
+    private async void OnCheckUpdateClick(object sender, RoutedEventArgs e)
+    {
+        if (app.Launch.IsRunning || startInProgress || serverConvertBusy || serverProfileBusy || officialChecking || versionVerifying)
+            return;
         if (!app.Installation.IsSupportedExecutable(settings.GamePath))
         {
-            GameVersionStatusText.Text = LocalizationService.T("请先选择有效的游戏路径。");
+            ShowMaintenanceNotice(LocalizationService.T("请先选择有效的游戏路径。"));
             return;
         }
-        CheckVersionButton.IsEnabled = false;
-        GameVersionStatusText.Text = LocalizationService.T("版本检查中…");
+
+        officialChecking = true;
+        officialAutoCheckAttempted = true;
+        HideMaintenanceNotice();
+        UpdateCheckProgress.Visibility = Visibility.Visible;
+        UpdateCheckProgress.IsActive = true;
+        RepairStatusText.Text = LocalizationService.T("正在查询官方版本信息…");
+        app.Log.Append("[刷新版本] 只读查询官方版本信息，不修改游戏文件。");
+        SetLaunchInputsEnabled(false);
+        StartButton.IsEnabled = false;
         try
         {
-            lastVersionReport = await app.CheckVersionAsync();
-            if (!windowClosed) UpdateVersionStatus();
+            GameVersionReport report = await app.CheckVersionAsync();
+            lastVersionReport = report;
+            string latest = LatestDisplay(report);
+            UpdateVersionSummary();
+            RepairStatusText.Text = FormatVersionStatusSummary(report, latest);
+            app.Log.Append("[刷新版本] " + RepairStatusText.Text);
         }
         catch (Exception ex)
         {
             lastVersionReport = null;
-            if (!windowClosed)
-                GameVersionStatusText.Text = LocalizationService.F("版本检查失败：{0}", ex.Message);
+            UpdateVersionSummary();
+            string message = LocalizationService.F("版本检查失败：{0}", ex.Message);
+            RepairStatusText.Text = message;
+            ShowMaintenanceNotice(message, log: false);
+            app.Log.Append("[刷新版本] " + message);
         }
         finally
         {
-            UpdateVersionCheckEnabled();
+            officialChecking = false;
+            UpdateCheckProgress.IsActive = false;
+            UpdateCheckProgress.Visibility = Visibility.Collapsed;
+            SetLaunchInputsEnabled(!app.Launch.IsRunning);
+            StartButton.IsEnabled = !app.Launch.IsRunning && !startInProgress;
+            UpdateMaintenanceButtons();
+            UpdateVersionSummary();
         }
+    }
+
+    private void OnVerifyGameVersionClick(object sender, RoutedEventArgs e)
+    {
+        if (app.Launch.IsRunning || startInProgress || serverConvertBusy || serverProfileBusy || officialChecking || versionVerifying)
+            return;
+        if (!app.Installation.IsSupportedExecutable(settings.GamePath))
+        {
+            ShowMaintenanceNotice(LocalizationService.T("请先选择有效的游戏路径。"));
+            return;
+        }
+
+        versionVerifying = true;
+        HideMaintenanceNotice();
+        VersionCheckProgress.Visibility = Visibility.Visible;
+        VersionCheckProgress.IsActive = true;
+        RepairStatusText.Text = LocalizationService.T("正在读取本地版本信息…");
+        SetLaunchInputsEnabled(false);
+        StartButton.IsEnabled = false;
+        try
+        {
+            LocalValidationReport result = app.Maintenance.ValidateLocal(settings.GamePath);
+            RepairStatusText.Text = result.Message;
+            if (!result.Success) ShowMaintenanceNotice(result.Message, log: false);
+            app.Log.Append("[本地校验] " + result.Message);
+        }
+        catch (Exception ex)
+        {
+            string message = LocalizationService.F("本地校验失败：{0}", ex.Message);
+            RepairStatusText.Text = message;
+            ShowMaintenanceNotice(message, log: false);
+            app.Log.Append("[本地校验] " + message);
+        }
+        finally
+        {
+            versionVerifying = false;
+            VersionCheckProgress.IsActive = false;
+            VersionCheckProgress.Visibility = Visibility.Collapsed;
+            SetLaunchInputsEnabled(!app.Launch.IsRunning);
+            StartButton.IsEnabled = !app.Launch.IsRunning && !startInProgress;
+            UpdateMaintenanceButtons();
+            UpdateVersionSummary();
+        }
+    }
+
+    private void OnRepairGameClick(object sender, RoutedEventArgs e)
+    {
+        if (app.Launch.IsRunning || startInProgress || serverConvertBusy || serverProfileBusy || officialChecking || versionVerifying)
+            return;
+        ShowMaintenanceNotice(LocalizationService.T("游戏修复暂未开放：当前版本仅提供只读版本检查与本地校验，请使用官方启动器修复游戏。"));
+    }
+
+    private void OnUpdateGameClick(object sender, RoutedEventArgs e)
+    {
+        if (app.Launch.IsRunning || startInProgress || serverConvertBusy || serverProfileBusy || officialChecking || versionVerifying)
+            return;
+        ShowMaintenanceNotice(LocalizationService.T("游戏更新暂未开放：当前版本仅提供只读版本检查，请使用官方启动器更新游戏。"));
+    }
+
+    private void OnPredownloadClick(object sender, RoutedEventArgs e)
+    {
+        if (app.Launch.IsRunning || startInProgress || serverConvertBusy || serverProfileBusy || officialChecking || versionVerifying)
+            return;
+        ShowMaintenanceNotice(LocalizationService.T("预下载暂未开放：当前版本仅提供只读版本检查。"));
     }
 
     private async void OnWindowClosed(object sender, WindowEventArgs args)
@@ -838,7 +1064,11 @@ public sealed partial class MainWindow : Window
         await Task.Delay(120);
         LocalizationService.ApplyToTree(Root);
         UpdateLocalizedDynamicTexts();
-        if (!home && !settingsSelected) _ = RefreshServerProfileStatusAsync();
+        if (!home && !settingsSelected)
+        {
+            _ = RefreshServerProfileStatusAsync();
+            TryAutoCheckOfficialVersion();
+        }
     }
 
     private async void OnRootLoaded(object sender, RoutedEventArgs e)

@@ -9,6 +9,8 @@ public sealed class ChannelProfileService : IChannelProfileService
     public Task<ChannelProfileStatus> GetStatusAsync(CancellationToken cancellationToken = default) =>
         GameProfileInstaller.GetStatusAsync();
 
+    public Task DownloadBilibiliSdkAsync() => GameProfileInstaller.DownloadBilibiliSdkAsync();
+
     public Task<ChannelChange> PrepareAsync(ServerKind target, string gameDirectory, CancellationToken cancellationToken = default) =>
         GameProfileInstaller.PrepareAsync((int)target, gameDirectory);
 
