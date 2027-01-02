@@ -93,7 +93,7 @@
                     </Border>
                 </Grid>
 
-                <!-- 一级页面：游戏参数（与胡桃“启动游戏”页一致的“游戏选项 / 注入选项”双页签） -->
+                <!-- 一级页面：游戏参数（仅保留游戏选项；Fluent.RRA Air 不包含注入功能，不显示注入相关页签与开关） -->
                 <Grid x:Name="GameParametersPage" Visibility="Collapsed">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -112,7 +112,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <!-- 参考胡桃：页签与“选择游戏路径”共用同一工具栏行，路径入口不再占用下方卡片高度。 -->
+                        <!-- 页签与“选择游戏路径”共用同一工具栏行，路径入口不再占用下方卡片高度。 -->
                         <Grid Margin="0,0,0,8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -120,8 +120,6 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Orientation="Horizontal" Spacing="12">
                                 <ToggleButton x:Name="BasicParametersTab" Content="游戏选项" IsChecked="True"
-                                              Style="{StaticResource CapsuleTabButtonStyle}" Click="OnParameterTabClick" />
-                                <ToggleButton x:Name="InjectionOptionsTab" Content="注入选项"
                                               Style="{StaticResource CapsuleTabButtonStyle}" Click="OnParameterTabClick" />
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
@@ -268,7 +266,7 @@
                                                 Style="{StaticResource CapsuleActionButtonStyle}" IsEnabled="False" VerticalAlignment="Center"
                                                 Click="OnConvertServerClick" />
                                         <ComboBox x:Name="ServerCombo" Grid.Column="3" Width="260" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                                  HorizontalContentAlignment="Center"
+                                                  HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                                   SelectionChanged="OnServerChanged" DisplayMemberPath="Label"
                                                   FontFamily="{StaticResource AppMediumFont}" FontSize="13">
                                             <ComboBox.ItemContainerStyle>
@@ -345,133 +343,6 @@
                             </StackPanel>
                         </ScrollViewer>
 
-                        <!-- 注入选项：红色免责声明固定在顶部，功能列表在其下滚动 -->
-                        <Grid x:Name="InjectionOptionsContent" Grid.Row="1" Visibility="Collapsed">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="*" />
-                            </Grid.RowDefinitions>
-                            <Border CornerRadius="10" Background="{StaticResource AppDangerBackgroundBrush}" BorderBrush="{StaticResource AppDangerBorderBrush}"
-                                    BorderThickness="1" Padding="14,8" Margin="0,4,0,8">
-                                <StackPanel Spacing="2">
-                                    <TextBlock Text="重要提醒 · 注入功能免责声明" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold" FontSize="15"
-                                               Foreground="{StaticResource AppDangerTextBrush}" TextWrapping="Wrap" />
-                                    <TextBlock Text="本软件仅用于学习、研究与交流。注入功能会向游戏进程写入高级但危险的功能，使用注入即可能违反《米哈游用户协议》，由此产生的一切后果由使用者自行承担，与本学习交流软件及作者无关。请勿在正式账号、线上竞争环境或未备份的环境中启用。"
-                                               FontFamily="{StaticResource AppMediumFont}" FontSize="12" Foreground="{StaticResource AppDangerTextBrush}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
-
-                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                                <StackPanel Margin="0,0,0,4" Spacing="10">
-                                    <Border CornerRadius="10" Background="{StaticResource AppCardBrush}" BorderBrush="{StaticResource AppCardBorderBrush}"
-                                            BorderThickness="1" Padding="14,8">
-                                        <TextBlock Text="Fluent.RRA Air 是轻量启动器，不包含注入功能；以下选项仅作界面预览，均不可用。"
-                                                   FontFamily="{StaticResource AppMediumFont}" FontSize="12" Foreground="{StaticResource AppSecondaryTextBrush}" TextWrapping="Wrap" />
-                                    </Border>
-
-                                    <Border CornerRadius="10" Background="{StaticResource AppCardBrush}" BorderBrush="{StaticResource AppCardBorderBrush}"
-                                            BorderThickness="1" Padding="16,8">
-                                        <Grid ColumnSpacing="20">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <ToggleSwitch IsEnabled="False" x:Name="InjectionMasterToggle" Header="启用注入功能（总开关）"
-                                                          OnContent="启用" OffContent="仅启动游戏" Toggled="OnToggleChanged"
-                                                          FontFamily="{StaticResource AppMediumFont}" FontSize="14" HorizontalAlignment="Left" />
-                                            <TextBlock x:Name="InjectionMasterHint" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                                       Text="未启用（Air 不包含注入功能）" TextAlignment="Right" FontFamily="{StaticResource AppMediumFont}" FontSize="12"
-                                                       Foreground="{StaticResource AppSecondaryTextBrush}" TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Border>
-                                    <Border CornerRadius="10" Background="{StaticResource AppCardBrush}" BorderBrush="{StaticResource AppCardBorderBrush}"
-                                            BorderThickness="1" Padding="16,10">
-                                        <StackPanel Spacing="5">
-                                        <Grid ColumnSpacing="24" RowSpacing="4">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
-                                            </Grid.RowDefinitions>
-                                            <StackPanel Spacing="2">
-                                                <ToggleSwitch IsEnabled="False" x:Name="FpsToggle" Header="解锁帧率（30–386）" OnContent="开" OffContent="关" Toggled="OnToggleChanged"
-                                                              FontFamily="{StaticResource AppMediumFont}" FontSize="14" />
-                                                <Grid ColumnSpacing="8" RowSpacing="4">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <Grid.RowDefinitions>
-                                                        <RowDefinition Height="Auto" />
-                                                        <RowDefinition Height="Auto" />
-                                                    </Grid.RowDefinitions>
-                                                    <TextBlock Text="目标帧率" HorizontalAlignment="Left" FontFamily="{StaticResource AppMediumFont}" FontSize="13"
-                                                               Foreground="{StaticResource AppSecondaryTextBrush}" VerticalAlignment="Center" />
-                                                    <NumberBox IsEnabled="False" x:Name="FpsNumber" Grid.Column="1" Width="152" HorizontalAlignment="Right" Minimum="30" Maximum="386" SmallChange="1" LargeChange="10"
-                                                               ValueChanged="OnNumberChanged" FontFamily="{StaticResource AppMediumFont}" FontSize="13" />
-                                                    <TextBlock Grid.Row="1" Text="档位键 +2/复位" HorizontalAlignment="Left" FontFamily="{StaticResource AppMediumFont}" FontSize="13"
-                                                               Foreground="{StaticResource AppSecondaryTextBrush}" VerticalAlignment="Center" />
-                                                    <ComboBox IsEnabled="False" x:Name="FpsHotkeyCombo" Grid.Row="1" Grid.Column="1" Width="152" HorizontalAlignment="Right" SelectionChanged="OnFpsHotkeyChanged"
-                                                              ToolTipService.ToolTip="快速切换帧率档位：按一次目标帧率 +2 FPS，再按一次恢复原档位；最高 386 FPS。"
-                                                              DisplayMemberPath="Label" FontFamily="{StaticResource AppMediumFont}" FontSize="13" />
-                                                </Grid>
-                                            </StackPanel>
-                                            <StackPanel Grid.Column="1" Spacing="2">
-                                                <ToggleSwitch IsEnabled="False" x:Name="FovToggle" Header="调整视野（最大 100）" OnContent="开" OffContent="关" Toggled="OnToggleChanged"
-                                                              FontFamily="{StaticResource AppMediumFont}" FontSize="14" />
-                                                <Grid ColumnSpacing="8">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBlock Text="视野值" HorizontalAlignment="Left" FontFamily="{StaticResource AppMediumFont}" FontSize="13"
-                                                               Foreground="{StaticResource AppSecondaryTextBrush}" VerticalAlignment="Center" />
-                                                    <NumberBox IsEnabled="False" x:Name="FovNumber" Grid.Column="1" Width="152" HorizontalAlignment="Right" Minimum="30" Maximum="100" SmallChange="1" LargeChange="5"
-                                                               ValueChanged="OnNumberChanged" FontFamily="{StaticResource AppMediumFont}" FontSize="13" />
-                                                </Grid>
-                                            </StackPanel>
-                                            <ToggleSwitch IsEnabled="False" x:Name="FadeToggle" Grid.Row="2" Grid.Column="0" Header="反角色虚化" OnContent="开启" OffContent="关闭" Toggled="OnToggleChanged"
-                                                          FontFamily="{StaticResource AppMediumFont}" FontSize="14" VerticalAlignment="Top" />
-                                            <ToggleSwitch IsEnabled="False" x:Name="MosaicToggle" Grid.Row="1" Grid.Column="0" Header="移除水下马赛克" OnContent="移除" OffContent="保留" Toggled="OnToggleChanged"
-                                                          FontFamily="{StaticResource AppMediumFont}" FontSize="14" />
-                                            <ToggleSwitch IsEnabled="False" x:Name="CatherineToggle" Grid.Row="1" Grid.Column="1" Header="凯瑟琳重定向" OnContent="开" OffContent="关" Toggled="OnToggleChanged"
-                                                          FontFamily="{StaticResource AppMediumFont}" FontSize="14" />
-                                            <ToggleSwitch IsEnabled="False" x:Name="TeamProgressToggle" Grid.Row="1" Grid.Column="2" Header="移除队伍配置进度条" OnContent="移除" OffContent="保留" Toggled="OnToggleChanged"
-                                                          FontFamily="{StaticResource AppMediumFont}" FontSize="14" />
-                                            <StackPanel Grid.Row="0" Grid.Column="2" Spacing="2" VerticalAlignment="Top">
-                                                <ToggleSwitch IsEnabled="False" x:Name="CombineToggle" Header="重定向合成" OnContent="开" OffContent="关" Toggled="OnToggleChanged"
-                                                              FontFamily="{StaticResource AppMediumFont}" FontSize="14" />
-                                                <Grid ColumnSpacing="8">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBlock Text="合成台快捷键" HorizontalAlignment="Left" FontFamily="{StaticResource AppMediumFont}" FontSize="13"
-                                                               Foreground="{StaticResource AppSecondaryTextBrush}" VerticalAlignment="Center" />
-                                                    <ComboBox IsEnabled="False" x:Name="HotkeyCombo" Grid.Column="1" Width="152" HorizontalAlignment="Right" SelectionChanged="OnHotkeyChanged"
-                                                              DisplayMemberPath="Label" FontFamily="{StaticResource AppMediumFont}" FontSize="13" />
-                                                </Grid>
-                                            </StackPanel>
-                                            <ToggleSwitch IsEnabled="False" x:Name="UltimateAnimationToggle" Grid.Row="2" Grid.Column="1" Header="取消大招动画（镜头特写）" OnContent="开启" OffContent="关闭" Toggled="OnToggleChanged"
-                                                          FontFamily="{StaticResource AppMediumFont}" FontSize="14" VerticalAlignment="Top" />
-                                            <StackPanel x:Name="WonderlandPanel" Grid.Row="2" Grid.Column="2" Spacing="2" Visibility="Collapsed">
-                                                <ToggleSwitch IsEnabled="False" x:Name="WonderlandUnlockToggle" Header="千星奇域解帧（独立开关）" OnContent="开启" OffContent="关闭" Toggled="OnToggleChanged"
-                                                              ToolTipService.ToolTip="仅独立版显示。开启后，在千星奇域受限玩法中仍按目标帧率解锁；关闭后立即恢复原版 60 帧限制。只影响帧率，不复用其它受限功能。"
-                                                              FontFamily="{StaticResource AppMediumFont}" FontSize="14" />
-                                                <TextBlock Text="独立版专属 · 仅千星奇域受限玩法生效 · 关闭回 60 帧" FontFamily="{StaticResource AppMediumFont}" FontSize="12"
-                                                           Foreground="{StaticResource AppSecondaryTextBrush}" TextWrapping="Wrap" />
-                                            </StackPanel>
-                                        </Grid>
-                                        </StackPanel>
-                                    </Border>
-                                </StackPanel>
-                            </ScrollViewer>
-                        </Grid>
                     </Grid>
                 </Grid>
 

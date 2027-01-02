@@ -25,18 +25,6 @@ public sealed partial class MainWindow : Window
     ];
     private static readonly string[] MaterialKeys = ["mica", "micaAlt", "acrylic"];
     private static readonly string[] ThemeKeys = ["system", "light", "dark"];
-    private static readonly KeyChoice[] KeyChoices = BuildKeyChoices();
-    private static KeyChoice[] BuildKeyChoices()
-    {
-        var result = new List<KeyChoice> { new("未绑定", 0) };
-        for (var vk = 0x70; vk <= 0x7B; vk++)
-        {
-            result.Add(new($"F{vk - 0x6F}", vk));
-        }
-        result.AddRange([new("Insert", 0x2D), new("Delete", 0x2E), new("Home", 0x24), new("End", 0x23),
-            new("Page Up", 0x21), new("Page Down", 0x22)]);
-        return result.ToArray();
-    }
     private static readonly ServerChoice[] ServerChoices = ServerCatalog.Options
         .Select(o => new ServerChoice(o.ChoiceLabelKey, (int)o.Kind, o.Id, o.Enabled, o.Reason))
         .ToArray();
@@ -147,8 +135,8 @@ public sealed partial class MainWindow : Window
         loading = true;
         LanguageCombo.ItemsSource = LanguageChoices;
         LanguageCombo.DisplayMemberPath = "Label";
-        FpsNumber.Value = 144;
-        FovNumber.Value = 90;
+        CenterNumberBoxText(WidthNumber);
+        CenterNumberBoxText(HeightNumber);
         RefreshMaterialChoices();
         RefreshThemeChoices();
         RefreshChoiceLabels();
@@ -237,16 +225,10 @@ public sealed partial class MainWindow : Window
         int presetIndex = PresetCombo.SelectedIndex >= 0
             ? PresetCombo.SelectedIndex
             : app.Display.MatchingPresetIndex(app.Display.FromSettings(settings));
-        int hotkeyIndex = HotkeyCombo.SelectedIndex >= 0 ? HotkeyCombo.SelectedIndex : 0;
-        int fpsHotkeyIndex = FpsHotkeyCombo.SelectedIndex >= 0 ? FpsHotkeyCombo.SelectedIndex : 0;
         bool wasLoading = loading;
         loading = true;
         ServerCombo.ItemsSource = ServerChoices.Select(c => c with { Label = LocalizationService.T(c.Label) }).ToList();
         ServerCombo.SelectedIndex = serverChoiceIndex >= 0 ? serverChoiceIndex : Math.Max(0, selected);
-        HotkeyCombo.ItemsSource = KeyChoices.Select(k => new KeyChoice(LocalizationService.T(k.Label), k.Vk)).ToList();
-        FpsHotkeyCombo.ItemsSource = KeyChoices.Select(k => new KeyChoice(LocalizationService.T(k.Label), k.Vk)).ToList();
-        HotkeyCombo.SelectedIndex = Math.Min(hotkeyIndex, KeyChoices.Length - 1);
-        FpsHotkeyCombo.SelectedIndex = Math.Min(fpsHotkeyIndex, KeyChoices.Length - 1);
         WindowModeCombo.ItemsSource = app.Display.WindowModes
             .Select(m => new Choice(LocalizationService.T(m.LabelKey), (int)m.Mode)).ToList();
         WindowModeCombo.SelectedIndex = Math.Max(0, Math.Min(currentWindowMode, app.Display.WindowModes.Count - 1));
@@ -296,6 +278,29 @@ public sealed partial class MainWindow : Window
         CaptureDisplaySettings();
         SaveSettings();
         UpdateArgumentPreview();
+    }
+
+    private static void CenterNumberBoxText(NumberBox box)
+    {
+        box.Loaded += (_, _) =>
+        {
+            if (FindDescendant<TextBox>(box) is { } input)
+            {
+                input.TextAlignment = TextAlignment.Center;
+            }
+        };
+    }
+
+    private static T? FindDescendant<T>(DependencyObject root) where T : DependencyObject
+    {
+        int count = VisualTreeHelper.GetChildrenCount(root);
+        for (int i = 0; i < count; i++)
+        {
+            DependencyObject child = VisualTreeHelper.GetChild(root, i);
+            if (child is T match) return match;
+            if (FindDescendant<T>(child) is { } nested) return nested;
+        }
+        return null;
     }
 
     private void OnToggleChanged(object sender, RoutedEventArgs e)
@@ -1035,13 +1040,8 @@ public sealed partial class MainWindow : Window
 
     private void OnParameterTabClick(object sender, RoutedEventArgs e)
     {
-        bool showInjection = ReferenceEquals(sender, InjectionOptionsTab);
-        BasicParametersTab.IsChecked = !showInjection;
-        InjectionOptionsTab.IsChecked = showInjection;
-        BasicParametersContent.Visibility = showInjection ? Visibility.Collapsed : Visibility.Visible;
-        InjectionOptionsContent.Visibility = showInjection ? Visibility.Visible : Visibility.Collapsed;
-        LocalizationService.ApplyToTree(Root);
-        UpdateLocalizedDynamicTexts();
+        BasicParametersTab.IsChecked = true;
+        BasicParametersContent.Visibility = Visibility.Visible;
     }
 
     private async void OnBrowseBackupClick(object sender, RoutedEventArgs e)
@@ -1071,11 +1071,6 @@ public sealed partial class MainWindow : Window
         catch (Exception ex) { app.Log.Append("[备份] 打开备份记录失败：" + ex.Message); }
     }
 
-    // Injection controls are shown only as a layout preview in Air (the lightweight
-    // launcher has no injection backend); their input events deliberately do nothing.
-    private void OnNumberChanged(NumberBox sender, NumberBoxValueChangedEventArgs args) { }
-    private void OnFpsHotkeyChanged(object sender, SelectionChangedEventArgs e) { }
-    private void OnHotkeyChanged(object sender, SelectionChangedEventArgs e) { }
     private void OnGamePathChanged(object sender, RoutedEventArgs e) { }
     private void OnBackupPathChanged(object sender, RoutedEventArgs e) { }
 
