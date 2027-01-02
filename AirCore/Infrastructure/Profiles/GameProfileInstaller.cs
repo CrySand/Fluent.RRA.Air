@@ -54,8 +54,11 @@ internal static class GameProfileInstaller
         await EnsureSdkAsync(manifest.GetProperty("regions").GetProperty("bilibili").GetProperty("sdk"));
     }
 
+    // Share the verified game-profile cache with Fluent.RRA: a Bilibili SDK
+    // already downloaded and checked there is reused, so "下载 / 更新资料"
+    // follows the same readiness logic as the original launcher.
     private static string CacheRoot => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Fluent.RRA.Air", "game-profiles");
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Fluent.RRA", "game-profiles");
 
     internal static async Task<ChannelChange> PrepareAsync(int target, string gameDirectory)
     {

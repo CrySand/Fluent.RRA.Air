@@ -265,7 +265,7 @@
                                         <Button x:Name="ServerConvertButton" Grid.Column="2" Content="转换" MinWidth="80" Height="32" CornerRadius="16" Padding="14,0" FontSize="14"
                                                 Style="{StaticResource CapsuleActionButtonStyle}" IsEnabled="False" VerticalAlignment="Center"
                                                 Click="OnConvertServerClick" />
-                                        <ComboBox x:Name="ServerCombo" Grid.Column="3" Width="260" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                        <ComboBox x:Name="ServerCombo" Grid.Column="3" Width="260" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="38,6,0,6"
                                                   HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                                   SelectionChanged="OnServerChanged" DisplayMemberPath="Label"
                                                   FontFamily="{StaticResource AppMediumFont}" FontSize="13">
@@ -315,22 +315,22 @@
                                         <StackPanel Orientation="Horizontal" Spacing="12">
                                             <StackPanel Spacing="2">
                                                 <TextBlock Text="窗口模式" FontFamily="{StaticResource AppMediumFont}" FontSize="12" Foreground="{StaticResource AppSecondaryTextBrush}" />
-                                                <ComboBox x:Name="WindowModeCombo" Width="204" HorizontalAlignment="Left" SelectionChanged="OnWindowModeChanged"
+                                                <ComboBox x:Name="WindowModeCombo" Width="252" HorizontalAlignment="Left" Padding="38,6,0,6" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" SelectionChanged="OnWindowModeChanged"
                                                           DisplayMemberPath="Label" FontFamily="{StaticResource AppMediumFont}" FontSize="13" />
                                             </StackPanel>
                                             <StackPanel Spacing="2">
                                                 <TextBlock Text="分辨率预设" FontFamily="{StaticResource AppMediumFont}" FontSize="12" Foreground="{StaticResource AppSecondaryTextBrush}" />
-                                                <ComboBox x:Name="PresetCombo" Width="148" HorizontalAlignment="Left" SelectionChanged="OnPresetChanged"
+                                                <ComboBox x:Name="PresetCombo" Width="164" HorizontalAlignment="Left" Padding="38,6,0,6" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" SelectionChanged="OnPresetChanged"
                                                           FontFamily="{StaticResource AppMediumFont}" FontSize="13" />
                                             </StackPanel>
                                             <StackPanel Spacing="2">
                                                 <TextBlock Text="宽度" FontFamily="{StaticResource AppMediumFont}" FontSize="12" Foreground="{StaticResource AppSecondaryTextBrush}" />
-                                                <NumberBox x:Name="WidthNumber" Width="90" HorizontalAlignment="Left" Minimum="320" Maximum="7680" ValueChanged="OnResolutionNumberChanged"
+                                                <NumberBox x:Name="WidthNumber" Width="90" HorizontalAlignment="Left" Padding="6,7,6,4" Minimum="320" Maximum="7680" ValueChanged="OnResolutionNumberChanged"
                                                            FontFamily="{StaticResource AppMediumFont}" FontSize="13" />
                                             </StackPanel>
                                             <StackPanel Spacing="2">
                                                 <TextBlock Text="高度" FontFamily="{StaticResource AppMediumFont}" FontSize="12" Foreground="{StaticResource AppSecondaryTextBrush}" />
-                                                <NumberBox x:Name="HeightNumber" Width="90" HorizontalAlignment="Left" Minimum="180" Maximum="4320" ValueChanged="OnResolutionNumberChanged"
+                                                <NumberBox x:Name="HeightNumber" Width="90" HorizontalAlignment="Left" Padding="6,7,6,4" Minimum="180" Maximum="4320" ValueChanged="OnResolutionNumberChanged"
                                                            FontFamily="{StaticResource AppMediumFont}" FontSize="13" />
                                             </StackPanel>
                                             <ToggleSwitch x:Name="ResolutionToggle" Width="176" Header="指定游戏分辨率" OnContent="启用" OffContent="关闭" Toggled="OnToggleChanged"

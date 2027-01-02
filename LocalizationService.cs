@@ -371,8 +371,9 @@ public static class LocalizationService
             return "Fluent.RRA Air v0.2.2 · What's new since v0.1.1\n\n" +
                 "• The Game Parameters page now fully follows the Fluent.RRA layout: the Game Options tab sits at the top left, with Choose Game Path and Backup & Restore buttons at the top right. Version info and maintenance buttons are top left, server switch top right, and resolution and window settings below, all on one screen without cut-off or crowding.\n" +
                 "• The line under the maintenance buttons is back to the simple “Game files have not been scanned yet.”; Refresh and Verify now update the version details and tooltip quietly instead of putting a long summary into that line.\n" +
-                "• The server drop-down and the width / height number boxes now center their text (for example “官方服 | Official | Official”, 1920, 1080), and the opened server choices are centered too, matching Fluent.RRA.\n" +
+                "• The server, window mode and resolution preset drop-downs, plus the width / height number boxes, now center their text both horizontally and vertically (for example “官方服 | Official | Official”, “不调整（沿用游戏设置）”, “1920 × 1080”, 1920, 1080); opened server choices are centered too, matching Fluent.RRA.\n" +
                 "• Fixed the “Download / Update data” and “Convert” capsule buttons to match the repaired Fluent.RRA: when unavailable they now use a soft pink fill with deep plum text, and their size and corner radius follow the original, so they no longer look stretched.\n" +
+                "• “Download / Update data” now follows the original readiness logic and reuses the verified game-profile cache of Fluent.RRA: once the Bilibili SDK is already cached and verified, the button stays inactive and the status line reads cached (no repeated download).\n" +
                 "• Injection-related tabs and switches are no longer shown (Fluent.RRA Air has no injection features); the Backup & Restore button shows existing backup records.\n" +
                 "• Refresh, Verify, server conversion data download, launching the game, three-server switching, resolution and window modes, both themes, all three materials and the Chinese / English / Japanese interface are all kept. Existing settings, backups and conversion data carry over.";
         }
@@ -381,16 +382,18 @@ public static class LocalizationService
             return "Fluent.RRA Air v0.2.2 · v0.1.1 からの更新\n\n" +
                 "• 「ゲームパラメータ」ページが Fluent.RRA と同じレイアウトになりました。左上に「ゲームオプション」タブ、右上に「ゲームパスを選択」と「バックアップと復元」のボタンを配置し、左上にバージョン情報とメンテナンスボタン、右上にサーバー切替、下に解像度とウィンドウ設定を置き、すべて画面内に収まります。\n" +
                 "• メンテナンスボタンの下の表示が「ゲームファイルはまだスキャンされていません。」に戻りました。「再読込」と「検証」の結果はバージョン情報とヒントだけを更新し、長い説明をこの行に表示しません。\n" +
-                "• サーバーのドロップダウンと幅 / 高さの数値入力欄は文字を水平中央に揃え（「官方服 | Official | Official」、1920、1080 など）、展開後のサーバー候補も中央揃えで Fluent.RRA と同じになりました。\n" +
+                "• サーバー、ウィンドウモード、解像度プリセットのドロップダウンと幅 / 高さの数値入力欄は、文字を水平・垂直ともに中央へ揃えました（「官方服 | Official | Official」、「不调整（沿用游戏设置）」、「1920 × 1080」、1920、1080 など）。展開後のサーバー候補も中央揃えで Fluent.RRA と同じです。\n" +
                 "• 「ダウンロード / 更新」と「変換」のカプセルボタンのスタイルを修正し、修正済みの Fluent.RRA と揃えました。無効時は淡いピンクの背景に濃い梅色の文字になり、サイズと角丸も元に合わせたため、引き伸ばされたように見えなくなります。\n" +
+                "• 「ダウンロード / 更新」は元の判定ロジックに合わせ、Fluent.RRA の検証済みゲームプロファイル キャッシュを共有するようにしました。Bilibili SDK がキャッシュ済みで検証済みの場合、ボタンは無効のままで、状態にはキャッシュ済みと表示され、再ダウンロードは行いません。\n" +
                 "• インジェクション関連のタブやスイッチは表示しなくなりました（Fluent.RRA Air にはインジェクション機能がありません）。「バックアップと復元」ボタンでは既存のバックアップ記録を確認できます。\n" +
                 "• 再読込、検証、サーバー変換データのダウンロード、ゲーム起動、3 サーバーの切替、解像度とウィンドウモード、2 種類のテーマ、3 種類の素材、中国語 / 英語 / 日本語 UI はすべてそのままです。既存の設定、バックアップ、変換データも引き継がれます。";
         }
         return "Fluent.RRA Air v0.2.2 · 从 v0.1.1 以来的更新\n\n" +
             "• “游戏参数”页完整采用 Fluent.RRA 的布局：左上保留“游戏选项”页签，右上新增“备份与恢复”按钮；版本信息与维护按钮在左上，服务器切换在右上，分辨率和窗口设置在下方，一屏看全，不再截断或挤在一起。\n" +
             "• 维护按钮下方恢复为简洁的“尚未扫描游戏文件。”；刷新版本和本地校验只在后台更新版本信息与提示，不再把一长串文字塞进状态行。\n" +
-            "• 服务器下拉框与宽度 / 高度数值框都水平居中（例如“官方服 | Official | Official”、1920、1080），展开后的服务器选项也居中，与 Fluent.RRA 保持一致。\n" +
+            "• 服务器、窗口模式、分辨率预设下拉框与宽度 / 高度数值框的文字都已在水平和垂直方向居中（例如“官方服 | Official | Official”、“不调整（沿用游戏设置）”、“1920 × 1080”、1920、1080），展开后的服务器选项也居中，与 Fluent.RRA 保持一致。\n" +
             "• 修正了“下载 / 更新资料”和“转换”胶囊按钮的样式：与修复后的 Fluent.RRA 一致，不可点击时改为淡粉底配深梅色文字，按钮尺寸与圆角也按原版调整，不再显得被拉长。\n" +
+            "• “下载 / 更新资料”按原版判定逻辑并复用 Fluent.RRA 已校验的游戏资料缓存：B 服 SDK 已缓存并通过校验时，按钮保持不可点击，状态行显示已缓存，不再重复下载。\n" +
             "• 不再显示注入相关的页签与开关（Fluent.RRA Air 不包含注入功能）；“备份与恢复”按钮可查看现有备份记录。\n" +
             "• 刷新版本、本地校验、区服转换资料下载、启动游戏、三服切换、分辨率与窗口模式、两套主题、三种材质和三语界面都保留；原有设置、备份和转换资料继续沿用。";
     }
