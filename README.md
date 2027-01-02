@@ -56,6 +56,11 @@
 | ![设置：语言、外观、材质与版本说明](docs/assets/air-settings-light.png) | ![English settings](docs/assets/air-settings-english.png) |
 | 三语、双主题与背景材质统一在一页。 | 运行时切换语言后，页面文案与下拉选项同步变化。 |
 
+| ⬆️ 更新软件 | ⬆️ Update Software |
+| :---: | :---: |
+| ![更新软件：当前版本与 Git 最新版本对比](docs/assets/air-update-software.png) | ![Update Software dialog](docs/assets/air-update-software.png) |
+| 侧边栏底部、“设置”上方的“更新软件”弹窗：显示当前版本、Git 最新版本与检查结果；有新版时主按钮前往 Git 发布页，已是最新时打开 Git 仓库。 | Clicking “Update Software” above Settings shows the current version, the latest Git version and the result, with a button linking to the Git repository. |
+
 ### 🌌 星夜幻境 · 深色模式
 
 <p align="center"><img src="docs/assets/readme-banner-dark.png" alt="Starry Nocturne dark theme" width="100%"></p>
