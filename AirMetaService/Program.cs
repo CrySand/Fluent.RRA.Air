@@ -20,7 +20,7 @@ internal static class Program
                 case "version-check":
                     return await VersionCheck.RunAsync(args[1..], args.Contains("--json", StringComparer.OrdinalIgnoreCase)).ConfigureAwait(false);
                 case "version":
-                    Console.WriteLine("Fluent.RRA Air MetaService 0.2.2");
+                    Console.WriteLine("Fluent.RRA Air MetaService 0.2.3");
                     return 0;
                 case "selftest":
                     SelfTest();
@@ -54,7 +54,7 @@ internal static class Program
 
     private static void PrintUsage()
     {
-        Console.WriteLine("Fluent.RRA Air MetaService 0.2.2");
+        Console.WriteLine("Fluent.RRA Air MetaService 0.2.3");
         Console.WriteLine("Usage:");
         Console.WriteLine("  convert-client --game <client-directory> --direction <cn-to-os|os-to-cn> --cache <directory> [--apply] [--plan-only] [--json]");
         Console.WriteLine("  version-check --game <client-directory> [--json]");

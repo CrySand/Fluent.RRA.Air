@@ -1,7 +1,11 @@
+using System.Net;
+using System.Text;
 using System.Text.Json;
 using Fluent.RRA.Air.Core.Abstractions;
 using Fluent.RRA.Air.Core.Application;
+using Fluent.RRA.Air.Core.Infrastructure.Updates;
 using Fluent.RRA.Air.Core.Models;
+using Fluent.RRA.Air.Core.Modules.AppUpdate;
 using Fluent.RRA.Air.Core.Modules.Backup;
 using Fluent.RRA.Air.Core.Modules.Diagnostics;
 using Fluent.RRA.Air.Core.Modules.Display;
@@ -65,13 +69,14 @@ internal static class Program
         Directory.CreateDirectory(root);
         try
         {
-            Equal("0.2.2", AirVersion.Current, "AirVersion.Current is 0.2.2");
+            Equal("0.2.3", AirVersion.Current, "AirVersion.Current is 0.2.3");
             TestDisplay();
             TestSettings(root);
             TestInstallation(root);
             await TestLaunch(root);
             await TestServerConversion(root);
             await TestVersionCheck(root);
+            await TestAppUpdate();
             TestBackupAndLog(root);
             await TestApplication(root);
         }
@@ -684,6 +689,58 @@ internal static class Program
     private static bool RegexTimestamp(string snapshot) =>
         System.Text.RegularExpressions.Regex.IsMatch(snapshot, @"^\[\d{2}:\d{2}:\d{2}\] ", System.Text.RegularExpressions.RegexOptions.Multiline);
 
+    private static async Task TestAppUpdate()
+    {
+        Check(AppUpdateModule.IsNewerVersion("0.2.4", "0.2.3"), "App update detects a newer patch version");
+        Check(AppUpdateModule.IsNewerVersion("v0.10.0", "v0.9.9"), "App update compares numeric semver parts instead of strings");
+        Check(AppUpdateModule.IsNewerVersion("0.3", "0.2.3"), "App update treats shortened versions as zero-padded");
+        Check(!AppUpdateModule.IsNewerVersion("0.2.3", "0.2.3"), "App update treats identical versions as up to date");
+        Check(!AppUpdateModule.IsNewerVersion("0.2.2", "0.2.3"), "App update does not flag an older Git tag as newer");
+        Check(AppUpdateModule.ParseVersion("nightly") is null, "App update rejects non-version tags");
+
+        var provider = new FakeAppUpdateProvider
+        {
+            Result = new AppUpdateRelease("v9.9.9", "https://github.com/CrySand/Fluent.RRA.Air/releases/tag/v9.9.9"),
+        };
+        var module = new AppUpdateModule(provider);
+        AppUpdateCheckResult newer = await module.CheckAsync();
+        Check(newer.Success, "App update module returns success for valid provider result");
+        Equal("0.2.3", newer.CurrentVersion, "App update module reports running launcher version");
+        Equal("9.9.9", newer.LatestVersion, "App update module normalizes v-prefixed latest tag");
+        Check(newer.UpdateAvailable, "App update module flags update when latest is newer");
+        Equal("https://github.com/CrySand/Fluent.RRA.Air/releases/tag/v9.9.9", newer.ReleaseUrl, "App update module keeps release page URL");
+        Equal(AppUpdateModule.RepositoryUrl, newer.RepositoryUrl, "App update module exposes Git repository URL");
+
+        provider.Result = new AppUpdateRelease("v0.2.3", "https://github.com/CrySand/Fluent.RRA.Air/releases/tag/v0.2.3");
+        AppUpdateCheckResult current = await module.CheckAsync();
+        Check(current.Success && !current.UpdateAvailable, "App update module reports current version as up to date");
+
+        provider.Throw = new HttpRequestException("network down");
+        AppUpdateCheckResult failed = await module.CheckAsync();
+        Check(!failed.Success && !failed.UpdateAvailable, "App update module reports provider failure without update flag");
+        Contains("network down", failed.ErrorMessage, "App update module preserves provider error message");
+        Equal(AppUpdateModule.ReleasesLatestUrl, failed.ReleaseUrl, "App update failure still links to Git releases page");
+
+        var latestJsonClient = new GitHubUpdateClient(new HttpClient(new StubHttpMessageHandler(request =>
+            request.RequestUri!.AbsoluteUri.Contains("/releases/latest", StringComparison.Ordinal)
+                ? JsonResponse("{\"tag_name\":\"v0.2.9\",\"html_url\":\"https://github.com/CrySand/Fluent.RRA.Air/releases/tag/v0.2.9\"}")
+                : new HttpResponseMessage(HttpStatusCode.NotFound))));
+        AppUpdateRelease latest = await latestJsonClient.GetLatestReleaseAsync();
+        Equal("v0.2.9", latest.TagName, "GitHub update client reads latest release tag");
+        Equal("https://github.com/CrySand/Fluent.RRA.Air/releases/tag/v0.2.9", latest.ReleaseUrl, "GitHub update client reads latest release page");
+
+        var tagJsonClient = new GitHubUpdateClient(new HttpClient(new StubHttpMessageHandler(request =>
+            request.RequestUri!.AbsoluteUri.Contains("/tags", StringComparison.Ordinal)
+                ? JsonResponse("[{\"name\":\"v0.2.2\"},{\"name\":\"v0.9.0\"},{\"name\":\"nightly\"}]")
+                : new HttpResponseMessage(HttpStatusCode.NotFound))));
+        AppUpdateRelease fromTags = await tagJsonClient.GetLatestReleaseAsync();
+        Equal("v0.9.0", fromTags.TagName, "GitHub update client falls back to the highest version tag");
+        Equal("https://github.com/CrySand/Fluent.RRA.Air/releases/tag/v0.9.0", fromTags.ReleaseUrl, "GitHub tag fallback builds release page URL");
+    }
+
+    private static HttpResponseMessage JsonResponse(string json) =>
+        new(HttpStatusCode.OK) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
+
     private static async Task TestApplication(string root)
     {
         string cnDir = CreateCnClient(root, "app-cn", "14", "0", "bilibili", "7.2.0");
@@ -696,8 +753,12 @@ internal static class Program
         {
             Result = new GameVersionReport("7.2.0", "cn", "7.2.0", "7.3.0", false, true, true, false, false),
         };
+        var updateProvider = new FakeAppUpdateProvider
+        {
+            Result = new AppUpdateRelease("v0.2.3", "https://github.com/CrySand/Fluent.RRA.Air/releases/tag/v0.2.3"),
+        };
 
-        await using (var app = new AirApplication(settingsPath, hostFactory, converter, profiles, provider))
+        await using (var app = new AirApplication(settingsPath, hostFactory, converter, profiles, provider, updateProvider))
         {
             app.Settings.GamePath = exe;
             app.Settings.ServerIndex = 2;
@@ -732,6 +793,12 @@ internal static class Program
 
             await app.DownloadServerProfileAsync();
             Equal(1, profiles.DownloadCalls, "Facade forwards server profile download to profile service");
+
+            var updateReport = await app.CheckAppUpdateAsync();
+            Check(updateReport.Success, "Facade app update check succeeds through provider");
+            Equal("0.2.3", updateReport.LatestVersion, "Facade app update check returns latest Git version");
+            Check(!updateReport.UpdateAvailable, "Facade reports up to date when Git version equals current");
+            Equal(1, updateProvider.Calls, "Facade forwards app update check to provider");
 
             // ApplyServerConversion persists target settings when conversion succeeds.
             app.ApplyServerConversion(new ServerConversionResult(
@@ -924,4 +991,24 @@ internal sealed class FakeVersionProvider : IVersionCheckProvider
         if (Throw is not null) throw Throw;
         return Task.FromResult(Result ?? throw new InvalidOperationException("FakeVersionProvider.Result is not configured"));
     }
+}
+
+internal sealed class FakeAppUpdateProvider : IAppUpdateProvider
+{
+    public int Calls { get; private set; }
+    public AppUpdateRelease? Result { get; set; }
+    public Exception? Throw { get; set; }
+
+    public Task<AppUpdateRelease> GetLatestReleaseAsync(CancellationToken cancellationToken = default)
+    {
+        Calls++;
+        if (Throw is not null) throw Throw;
+        return Task.FromResult(Result ?? throw new InvalidOperationException("FakeAppUpdateProvider.Result is not configured"));
+    }
+}
+
+internal sealed class StubHttpMessageHandler(Func<HttpRequestMessage, HttpResponseMessage> responder) : HttpMessageHandler
+{
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+        Task.FromResult(responder(request));
 }

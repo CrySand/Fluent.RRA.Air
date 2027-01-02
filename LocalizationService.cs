@@ -25,7 +25,7 @@ public static class LocalizationService
         ["启动游戏"] = "Launch Game",
         ["结束游戏"] = "End Game",
         ["状态：就绪"] = "Status: Ready",
-        ["运行日志  ·  Fluent.RRA Air v0.2.2"] = "Run Log  ·  Fluent.RRA Air v0.2.2",
+        ["运行日志  ·  Fluent.RRA Air v0.2.3"] = "Run Log  ·  Fluent.RRA Air v0.2.3",
         ["管理游戏客户端与服务器切换。"] = "Manage the game client and server selection.",
         ["选择游戏路径"] = "Choose Game Path",
         ["尚未选择游戏路径"] = "No game path selected",
@@ -75,7 +75,7 @@ public static class LocalizationService
         ["状态：正在请求管理员 Air Helper…"] = "Status: Requesting the Air Helper…",
         ["状态：正在通过 Helper 启动游戏…"] = "Status: Launching the game through the Helper…",
         ["状态：启动失败，请查看日志"] = "Status: Launch failed — see the log",
-        ["Fluent.RRA Air v0.2.2 · 空闲待命"] = "Fluent.RRA Air v0.2.2 · Idle",
+        ["Fluent.RRA Air v0.2.3 · 空闲待命"] = "Fluent.RRA Air v0.2.3 · Idle",
         ["自动模式：后续启动将保持 config.ini 渠道不变。"] = "Auto mode: future launches leave the config.ini channel unchanged.",
         ["请先选择有效的游戏路径。"] = "Please choose a valid game path first.",
         ["状态：启动失败 ({0})"] = "Status: Launch failed ({0})",
@@ -162,6 +162,21 @@ public static class LocalizationService
         ["官方服 | Official | Official"] = "Official | Official | Official",
         ["渠道服 | Bili | Default"] = "Bilibili | Bili | Default",
         ["国际服 | Official | Default"] = "Global | Official | Default",
+        ["更新软件"] = "Update Software",
+        ["发现新版本"] = "New Version Available",
+        ["前往更新"] = "Update Now",
+        ["前往 Git 仓库"] = "Open Git Repository",
+        ["稍后再说"] = "Later",
+        ["当前版本：v{0}"] = "Current version: v{0}",
+        ["Git 最新版本：v{0}"] = "Latest Git version: v{0}",
+        ["Git 最新版本：检查失败"] = "Latest Git version: check failed",
+        ["当前已是最新版本。"] = "You are already on the latest version.",
+        ["发现新版本 v{0}，当前版本 v{1} 较低，建议前往 Git 仓库下载更新。"] = "Version v{0} is available; your current v{1} is older. Download the update from the Git repository.",
+        ["检查更新失败：{0}。仍可前往 Git 仓库查看最新版本。"] = "Update check failed: {0}. You can still open the Git repository to see the latest version.",
+        ["检查只读访问 Git 仓库，不会自动下载或安装；更新需前往 Git 仓库手动下载。"] = "The check only reads version information from the Git repository and never downloads or installs anything; download updates manually from the Git repository.",
+        ["更新需前往 Git 仓库手动下载；本次提示仅在每次打开软件时出现一次。"] = "Updates are downloaded manually from the Git repository; this reminder appears only once each time you open the app.",
+        ["Git 仓库："] = "Git repository: ",
+        ["检查当前版本与 Git 最新版本，并前往 Git 仓库查看更新。"] = "Compare the current version with the latest Git version and open the Git repository for updates.",
     };
 
     private static readonly Dictionary<string, string> Ja = new()
@@ -176,7 +191,7 @@ public static class LocalizationService
         ["启动游戏"] = "ゲームを起動",
         ["结束游戏"] = "ゲームを終了",
         ["状态：就绪"] = "状態：準備完了",
-        ["运行日志  ·  Fluent.RRA Air v0.2.2"] = "実行ログ  ·  Fluent.RRA Air v0.2.2",
+        ["运行日志  ·  Fluent.RRA Air v0.2.3"] = "実行ログ  ·  Fluent.RRA Air v0.2.3",
         ["管理游戏客户端与服务器切换。"] = "ゲームクライアントとサーバー切替を管理します。",
         ["选择游戏路径"] = "ゲームのパスを選択",
         ["尚未选择游戏路径"] = "ゲームのパスが未選択です",
@@ -226,7 +241,7 @@ public static class LocalizationService
         ["状态：正在请求管理员 Air Helper…"] = "状態：Air Helper を要求しています…",
         ["状态：正在通过 Helper 启动游戏…"] = "状態：Helper 経由でゲームを起動しています…",
         ["状态：启动失败，请查看日志"] = "状態：起動に失敗しました。ログを確認してください",
-        ["Fluent.RRA Air v0.2.2 · 空闲待命"] = "Fluent.RRA Air v0.2.2 · 待機中",
+        ["Fluent.RRA Air v0.2.3 · 空闲待命"] = "Fluent.RRA Air v0.2.3 · 待機中",
         ["自动模式：后续启动将保持 config.ini 渠道不变。"] = "自動モード：次回以降の起動では config.ini のチャネルを変更しません。",
         ["请先选择有效的游戏路径。"] = "先に有効なゲームパスを選択してください。",
         ["状态：启动失败 ({0})"] = "状態：起動に失敗しました ({0})",
@@ -310,6 +325,21 @@ public static class LocalizationService
         ["官方服 | Official | Official"] = "公式服 | Official | Official",
         ["渠道服 | Bili | Default"] = "Bilibili服 | Bili | Default",
         ["国际服 | Official | Default"] = "グローバル | Official | Default",
+        ["更新软件"] = "ソフトウェア更新",
+        ["发现新版本"] = "新しいバージョンがあります",
+        ["前往更新"] = "更新へ移動",
+        ["前往 Git 仓库"] = "Git リポジトリを開く",
+        ["稍后再说"] = "後で",
+        ["当前版本：v{0}"] = "現在のバージョン：v{0}",
+        ["Git 最新版本：v{0}"] = "Git 最新バージョン：v{0}",
+        ["Git 最新版本：检查失败"] = "Git 最新バージョン：確認失敗",
+        ["当前已是最新版本。"] = "現在すでに最新バージョンです。",
+        ["发现新版本 v{0}，当前版本 v{1} 较低，建议前往 Git 仓库下载更新。"] = "新しいバージョン v{0} があります（現在 v{1}）。Git リポジトリから更新をダウンロードしてください。",
+        ["检查更新失败：{0}。仍可前往 Git 仓库查看最新版本。"] = "更新確認に失敗しました：{0}。Git リポジトリで最新バージョンを確認できます。",
+        ["检查只读访问 Git 仓库，不会自动下载或安装；更新需前往 Git 仓库手动下载。"] = "確認は Git リポジトリのバージョン情報を読み取るだけで、ダウンロードやインストールは行いません。更新は Git リポジトリから手動でダウンロードしてください。",
+        ["更新需前往 Git 仓库手动下载；本次提示仅在每次打开软件时出现一次。"] = "更新は Git リポジトリから手動でダウンロードします。この通知はソフトウェアを開くたびに一度だけ表示されます。",
+        ["Git 仓库："] = "Git リポジトリ：",
+        ["检查当前版本与 Git 最新版本，并前往 Git 仓库查看更新。"] = "現在のバージョンと Git の最新バージョンを比較し、Git リポジトリで更新を確認します。",
     };
 
     public static void SetLanguage(string? language)
@@ -368,7 +398,9 @@ public static class LocalizationService
         SetLanguage(language);
         if (CurrentLanguage == English)
         {
-            return "Fluent.RRA Air v0.2.2 · What's new since v0.1.1\n\n" +
+            return "Fluent.RRA Air v0.2.3 · What's new since v0.1.1\n\n" +
+                "• New “Update Software” entry in the sidebar footer above Settings: it compares the running version with the latest release on the Git repository, shows the current version, the latest Git version and the result, and links to the Git release page / repository.\n" +
+                "• Update reminders appear only once each time the app is opened: when Git has a newer version, one reminder dialog is shown at launch with a button to open the Git release page. Nothing re-prompts while you keep using the app; use “Update Software” whenever you want to check again. The check is read-only and never downloads or installs updates automatically.\n" +
                 "• The Game Parameters page now fully follows the Fluent.RRA layout: the Game Options tab sits at the top left, with Choose Game Path and Backup & Restore buttons at the top right. Version info and maintenance buttons are top left, server switch top right, and resolution and window settings below, all on one screen without cut-off or crowding.\n" +
                 "• The line under the maintenance buttons is back to the simple “Game files have not been scanned yet.”; Refresh and Verify now update the version details and tooltip quietly instead of putting a long summary into that line.\n" +
                 "• The server, window mode and resolution preset drop-downs, plus the width / height number boxes, now center their text both horizontally and vertically (for example “官方服 | Official | Official”, “不调整（沿用游戏设置）”, “1920 × 1080”, 1920, 1080); opened server choices are centered too, matching Fluent.RRA.\n" +
@@ -379,7 +411,9 @@ public static class LocalizationService
         }
         if (CurrentLanguage == Japanese)
         {
-            return "Fluent.RRA Air v0.2.2 · v0.1.1 からの更新\n\n" +
+            return "Fluent.RRA Air v0.2.3 · v0.1.1 からの更新\n\n" +
+                "• サイドバー下部の「設定」の上に「ソフトウェア更新」を追加しました。現在のバージョンと Git リポジトリの最新リリースを比較し、現在のバージョン、Git の最新バージョン、確認結果を表示して、Git のリリースページ / リポジトリへのリンクを開けます。\n" +
+                "• 更新の通知はソフトウェアを開くたびに一度だけです。Git に新しいバージョンがある場合は起動時に一度だけ通知ダイアログを表示し、「更新へ移動」から Git のリリースページを開けます。利用中に繰り返し通知することはありません。再確認したいときは「ソフトウェア更新」から手動で確認できます。確認は読み取り専用で、自動ダウンロードや自動インストールは行いません。\n" +
                 "• 「ゲームパラメータ」ページが Fluent.RRA と同じレイアウトになりました。左上に「ゲームオプション」タブ、右上に「ゲームパスを選択」と「バックアップと復元」のボタンを配置し、左上にバージョン情報とメンテナンスボタン、右上にサーバー切替、下に解像度とウィンドウ設定を置き、すべて画面内に収まります。\n" +
                 "• メンテナンスボタンの下の表示が「ゲームファイルはまだスキャンされていません。」に戻りました。「再読込」と「検証」の結果はバージョン情報とヒントだけを更新し、長い説明をこの行に表示しません。\n" +
                 "• サーバー、ウィンドウモード、解像度プリセットのドロップダウンと幅 / 高さの数値入力欄は、文字を水平・垂直ともに中央へ揃えました（「官方服 | Official | Official」、「不调整（沿用游戏设置）」、「1920 × 1080」、1920、1080 など）。展開後のサーバー候補も中央揃えで Fluent.RRA と同じです。\n" +
@@ -388,7 +422,9 @@ public static class LocalizationService
                 "• インジェクション関連のタブやスイッチは表示しなくなりました（Fluent.RRA Air にはインジェクション機能がありません）。「バックアップと復元」ボタンでは既存のバックアップ記録を確認できます。\n" +
                 "• 再読込、検証、サーバー変換データのダウンロード、ゲーム起動、3 サーバーの切替、解像度とウィンドウモード、2 種類のテーマ、3 種類の素材、中国語 / 英語 / 日本語 UI はすべてそのままです。既存の設定、バックアップ、変換データも引き継がれます。";
         }
-        return "Fluent.RRA Air v0.2.2 · 从 v0.1.1 以来的更新\n\n" +
+        return "Fluent.RRA Air v0.2.3 · 从 v0.1.1 以来的更新\n\n" +
+            "• 侧边栏底部在“设置”上方新增“更新软件”：检查当前版本并与 Git 仓库最新版本比对，弹窗显示当前版本、Git 最新版本和检查结果，按钮链接到 Git 仓库 / 发布页。\n" +
+            "• 更新提醒只在每次打开软件时出现一次：发现 Git 上有新版本时，启动后只弹出一次提醒，可直接点击“前往更新”打开 Git 发布页；使用途中不会重复提醒。需要再次查看时可随时点击“更新软件”手动检查。检查只读访问 Git 仓库，不会自动下载或安装更新。\n" +
             "• “游戏参数”页完整采用 Fluent.RRA 的布局：左上保留“游戏选项”页签，右上新增“备份与恢复”按钮；版本信息与维护按钮在左上，服务器切换在右上，分辨率和窗口设置在下方，一屏看全，不再截断或挤在一起。\n" +
             "• 维护按钮下方恢复为简洁的“尚未扫描游戏文件。”；刷新版本和本地校验只在后台更新版本信息与提示，不再把一长串文字塞进状态行。\n" +
             "• 服务器、窗口模式、分辨率预设下拉框与宽度 / 高度数值框的文字都已在水平和垂直方向居中（例如“官方服 | Official | Official”、“不调整（沿用游戏设置）”、“1920 × 1080”、1920、1080），展开后的服务器选项也居中，与 Fluent.RRA 保持一致。\n" +

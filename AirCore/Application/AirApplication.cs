@@ -2,7 +2,9 @@ using Fluent.RRA.Air.Core.Abstractions;
 using Fluent.RRA.Air.Core.Infrastructure.Conversion;
 using Fluent.RRA.Air.Core.Infrastructure.Host;
 using Fluent.RRA.Air.Core.Infrastructure.Profiles;
+using Fluent.RRA.Air.Core.Infrastructure.Updates;
 using Fluent.RRA.Air.Core.Models;
+using Fluent.RRA.Air.Core.Modules.AppUpdate;
 using Fluent.RRA.Air.Core.Modules.Backup;
 using Fluent.RRA.Air.Core.Modules.Diagnostics;
 using Fluent.RRA.Air.Core.Modules.Display;
@@ -29,13 +31,15 @@ public sealed class AirApplication : IAsyncDisposable
     public ServerConversionModule ServerConversion { get; }
     public GameMaintenanceModule Maintenance { get; }
     public BackupModule Backup { get; }
+    public AppUpdateModule AppUpdate { get; }
 
     public AirApplication(
         string? settingsFilePath = null,
         IHostClientFactory? hostFactory = null,
         IClientConverter? converter = null,
         IChannelProfileService? profileService = null,
-        IVersionCheckProvider? versionProvider = null)
+        IVersionCheckProvider? versionProvider = null,
+        IAppUpdateProvider? updateProvider = null)
     {
         Log = new AppLogBuffer();
         SettingsStore = new SettingsStore(settingsFilePath);
@@ -55,6 +59,7 @@ public sealed class AirApplication : IAsyncDisposable
         ServerConversion = new ServerConversionModule(host, converterService, profile, Installation, Log);
         Maintenance = new GameMaintenanceModule(Installation, versionService);
         Backup = new BackupModule();
+        AppUpdate = new AppUpdateModule(updateProvider ?? new GitHubUpdateClient());
     }
 
     public void SaveSettings()
@@ -121,6 +126,9 @@ public sealed class AirApplication : IAsyncDisposable
 
     public Task<GameVersionReport> CheckVersionAsync(CancellationToken cancellationToken = default) =>
         Maintenance.CheckVersionAsync(Settings.GamePath, cancellationToken);
+
+    public Task<AppUpdateCheckResult> CheckAppUpdateAsync(CancellationToken cancellationToken = default) =>
+        AppUpdate.CheckAsync(cancellationToken);
 
     public Task DownloadServerProfileAsync() => ServerConversion.DownloadBilibiliSdkAsync();
 

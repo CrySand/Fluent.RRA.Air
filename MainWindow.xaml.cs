@@ -1,5 +1,7 @@
+using System.Diagnostics;
 using Fluent.RRA.Air.Core.Application;
 using Fluent.RRA.Air.Core.Models;
+using Fluent.RRA.Air.Core.Modules.AppUpdate;
 using Fluent.RRA.Air.Core.Modules.ServerConversion;
 using Fluent.RRA.Air.Core.Settings;
 using Microsoft.UI.Windowing;
@@ -105,6 +107,13 @@ public sealed partial class MainWindow : Window
     private string pendingServerBranch = "cn-official-official";
     private string? serverConvertFeedback;
     private GameVersionReport? lastVersionReport;
+    private AppUpdateCheckResult? lastAppUpdateResult;
+    private Task<AppUpdateCheckResult>? appUpdateCheckTask;
+    private DateTime appUpdateCheckedUtc;
+    private bool appUpdateDialogOpen;
+    private bool startupUpdateReminderShown;
+    private NavigationViewItem? lastContentNavItem;
+    private bool restoringNavSelection;
 
     public MainWindow()
     {
@@ -370,6 +379,8 @@ public sealed partial class MainWindow : Window
         UpdateServerConvertState();
         UpdateMaintenanceButtons();
         UpdateVersionSummary();
+        ToolTipService.SetToolTip(UpdateSoftwareNavItem,
+            LocalizationService.T("检查当前版本与 Git 最新版本，并前往 Git 仓库查看更新。"));
     }
 
     private void OnServerChanged(object sender, SelectionChangedEventArgs e)
@@ -1090,9 +1101,248 @@ public sealed partial class MainWindow : Window
         logFlushScheduled = false;
     }
 
+    private async void OnNavigationItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)
+    {
+        if (ReferenceEquals(args.InvokedItemContainer, UpdateSoftwareNavItem))
+            await ShowUpdateSoftwareDialogAsync();
+    }
+
+    private Task<AppUpdateCheckResult> EnsureAppUpdateCheckedAsync(bool force)
+    {
+        if (appUpdateCheckTask is { IsCompleted: false }) return appUpdateCheckTask;
+        if (!force && lastAppUpdateResult is not null && DateTime.UtcNow - appUpdateCheckedUtc < TimeSpan.FromMinutes(10))
+            return Task.FromResult(lastAppUpdateResult);
+        appUpdateCheckTask = CheckAppUpdateCoreAsync();
+        return appUpdateCheckTask;
+    }
+
+    private async Task<AppUpdateCheckResult> CheckAppUpdateCoreAsync()
+    {
+        AppUpdateCheckResult result;
+        try
+        {
+            result = await app.CheckAppUpdateAsync();
+        }
+        catch (Exception ex)
+        {
+            result = new AppUpdateCheckResult(false, AirVersion.Current, null, false,
+                AppUpdateModule.ReleasesLatestUrl, AppUpdateModule.RepositoryUrl, ex.Message);
+        }
+        lastAppUpdateResult = result;
+        appUpdateCheckedUtc = DateTime.UtcNow;
+        appUpdateCheckTask = null;
+        if (!result.Success)
+            app.Log.Append("[更新] 检查软件更新失败：" + result.ErrorMessage);
+        else if (result.UpdateAvailable)
+            app.Log.Append($"[更新] 发现新版本 v{result.LatestVersion}（当前 v{result.CurrentVersion}），Git 仓库：{result.ReleaseUrl}");
+        else
+            app.Log.Append($"[更新] 当前已是最新版本 v{result.CurrentVersion}。");
+        return result;
+    }
+
+    /// <summary>
+    /// Runs once per launch. When Git has a newer version this shows a single
+    /// startup reminder; nothing re-prompts the user during the rest of the session.
+    /// </summary>
+    private async Task CheckStartupAppUpdateAsync()
+    {
+        if (startupUpdateReminderShown) return;
+        AppUpdateCheckResult result;
+        try
+        {
+            result = await EnsureAppUpdateCheckedAsync(false);
+        }
+        catch (Exception ex)
+        {
+            app.Log.Append("[更新] 启动时检查软件更新失败：" + ex.Message);
+            return;
+        }
+        if (!result.Success || !result.UpdateAvailable || result.LatestVersion is null) return;
+        if (startupUpdateReminderShown || appUpdateDialogOpen) return;
+        startupUpdateReminderShown = true;
+        await ShowUpdateReminderDialogAsync(result, startup: true);
+    }
+
+    private async Task ShowUpdateReminderDialogAsync(AppUpdateCheckResult result, bool startup)
+    {
+        if (appUpdateDialogOpen || Root?.XamlRoot is null) return;
+        appUpdateDialogOpen = true;
+        try
+        {
+            FontFamily medium = (FontFamily)Application.Current.Resources["AppMediumFont"];
+            FontFamily bold = (FontFamily)Application.Current.Resources["AppBoldFont"];
+            var panel = new StackPanel { Spacing = 10 };
+            panel.Children.Add(new TextBlock
+            {
+                Text = LocalizationService.F("当前版本：v{0}", result.CurrentVersion),
+                FontFamily = medium, FontSize = 14,
+            });
+            panel.Children.Add(new TextBlock
+            {
+                Text = LocalizationService.F("Git 最新版本：v{0}", result.LatestVersion!),
+                FontFamily = medium, FontSize = 14,
+            });
+            panel.Children.Add(new TextBlock
+            {
+                Text = LocalizationService.F("发现新版本 v{0}，当前版本 v{1} 较低，建议前往 Git 仓库下载更新。",
+                    result.LatestVersion!, result.CurrentVersion),
+                TextWrapping = TextWrapping.Wrap, FontFamily = bold, FontSize = 14,
+            });
+            panel.Children.Add(new TextBlock
+            {
+                Text = LocalizationService.T("更新需前往 Git 仓库手动下载；本次提示仅在每次打开软件时出现一次。"),
+                TextWrapping = TextWrapping.Wrap, FontFamily = medium, FontSize = 12,
+                Foreground = (Brush)Application.Current.Resources["AppSecondaryTextBrush"],
+            });
+            var dialog = new ContentDialog
+            {
+                XamlRoot = Root.XamlRoot,
+                RequestedTheme = Root.ActualTheme,
+                Title = LocalizationService.T("发现新版本"),
+                Content = panel,
+                PrimaryButtonText = LocalizationService.T("前往更新"),
+                CloseButtonText = LocalizationService.T(startup ? "稍后再说" : "关闭对话框"),
+                DefaultButton = ContentDialogButton.Primary,
+            };
+            ContentDialogResult dialogResult = await dialog.ShowAsync();
+            if (dialogResult == ContentDialogResult.Primary)
+            {
+                app.Log.Append("[更新] 打开 Git 仓库：" + result.ReleaseUrl);
+                OpenExternalUrl(result.ReleaseUrl);
+            }
+        }
+        catch (Exception ex)
+        {
+            app.Log.Append("[更新] " + ex.Message);
+        }
+        finally
+        {
+            appUpdateDialogOpen = false;
+        }
+    }
+
+    private async Task ShowUpdateSoftwareDialogAsync()
+    {
+        if (appUpdateDialogOpen || Root?.XamlRoot is null) return;
+        appUpdateDialogOpen = true;
+        UpdateSoftwareNavItem.IsEnabled = false;
+        try
+        {
+            AppUpdateCheckResult result = await EnsureAppUpdateCheckedAsync(true);
+            string title;
+            string status;
+            string primaryText;
+            if (!result.Success)
+            {
+                title = LocalizationService.T("更新软件");
+                status = LocalizationService.F("检查更新失败：{0}。仍可前往 Git 仓库查看最新版本。", result.ErrorMessage ?? "");
+                primaryText = LocalizationService.T("前往 Git 仓库");
+            }
+            else if (result.UpdateAvailable)
+            {
+                title = LocalizationService.T("发现新版本");
+                status = LocalizationService.F("发现新版本 v{0}，当前版本 v{1} 较低，建议前往 Git 仓库下载更新。",
+                    result.LatestVersion!, result.CurrentVersion);
+                primaryText = LocalizationService.T("前往更新");
+            }
+            else
+            {
+                title = LocalizationService.T("更新软件");
+                status = LocalizationService.T("当前已是最新版本。");
+                primaryText = LocalizationService.T("前往 Git 仓库");
+            }
+
+            FontFamily medium = (FontFamily)Application.Current.Resources["AppMediumFont"];
+            FontFamily bold = (FontFamily)Application.Current.Resources["AppBoldFont"];
+            var panel = new StackPanel { Spacing = 10 };
+            panel.Children.Add(new TextBlock
+            {
+                Text = LocalizationService.F("当前版本：v{0}", result.CurrentVersion),
+                FontFamily = medium, FontSize = 14,
+            });
+            panel.Children.Add(new TextBlock
+            {
+                Text = result.Success && result.LatestVersion is not null
+                    ? LocalizationService.F("Git 最新版本：v{0}", result.LatestVersion)
+                    : LocalizationService.T("Git 最新版本：检查失败"),
+                FontFamily = medium, FontSize = 14,
+            });
+            panel.Children.Add(new TextBlock
+            {
+                Text = status, TextWrapping = TextWrapping.Wrap, FontFamily = bold, FontSize = 14,
+            });
+            panel.Children.Add(new TextBlock
+            {
+                Text = LocalizationService.T("检查只读访问 Git 仓库，不会自动下载或安装；更新需前往 Git 仓库手动下载。"),
+                TextWrapping = TextWrapping.Wrap, FontFamily = medium, FontSize = 12,
+                Foreground = (Brush)Application.Current.Resources["AppSecondaryTextBrush"],
+            });
+            panel.Children.Add(new TextBlock
+            {
+                Text = LocalizationService.T("Git 仓库：") + result.RepositoryUrl,
+                TextWrapping = TextWrapping.Wrap, FontFamily = medium, FontSize = 12,
+                Foreground = (Brush)Application.Current.Resources["AppSecondaryTextBrush"],
+            });
+            var dialog = new ContentDialog
+            {
+                XamlRoot = Root.XamlRoot,
+                RequestedTheme = Root.ActualTheme,
+                Title = title,
+                Content = panel,
+                PrimaryButtonText = primaryText,
+                CloseButtonText = LocalizationService.T("关闭对话框"),
+                DefaultButton = ContentDialogButton.Primary,
+            };
+            ContentDialogResult dialogResult = await dialog.ShowAsync();
+            if (dialogResult == ContentDialogResult.Primary)
+            {
+                string url = result.UpdateAvailable ? result.ReleaseUrl : result.RepositoryUrl;
+                app.Log.Append("[更新] 打开 Git 仓库：" + url);
+                OpenExternalUrl(url);
+            }
+        }
+        catch (Exception ex)
+        {
+            app.Log.Append("[更新] " + ex.Message);
+        }
+        finally
+        {
+            appUpdateDialogOpen = false;
+            UpdateSoftwareNavItem.IsEnabled = true;
+        }
+    }
+
+    private void OpenExternalUrl(string url)
+    {
+        try
+        {
+            if (!Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) ||
+                (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
+                throw new InvalidOperationException("无效的链接。");
+            Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            app.Log.Append("[更新] 打开 Git 仓库失败：" + ex.Message);
+        }
+    }
+
     private async void OnNavigationSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
         if (HomePage is null || GameParametersPage is null || SettingsPage is null) return;
+        if (ReferenceEquals(sender.SelectedItem, UpdateSoftwareNavItem))
+        {
+            if (restoringNavSelection) return;
+            restoringNavSelection = true;
+            try { sender.SelectedItem = lastContentNavItem ?? HomeNavItem; }
+            finally { restoringNavSelection = false; }
+            _ = ShowUpdateSoftwareDialogAsync();
+            return;
+        }
+        if (ReferenceEquals(sender.SelectedItem, HomeNavItem) ||
+            ReferenceEquals(sender.SelectedItem, ParametersNavItem) ||
+            ReferenceEquals(sender.SelectedItem, SettingsNavItem))
+            lastContentNavItem = (NavigationViewItem)sender.SelectedItem;
         bool home = ReferenceEquals(sender.SelectedItem, HomeNavItem);
         bool settingsSelected = ReferenceEquals(sender.SelectedItem, SettingsNavItem);
         HomePage.Visibility = home ? Visibility.Visible : Visibility.Collapsed;
@@ -1116,6 +1366,7 @@ public sealed partial class MainWindow : Window
         LocalizationService.ApplyToTree(Root);
         UpdateLocalizedDynamicTexts();
         _ = RefreshServerProfileStatusAsync();
+        _ = CheckStartupAppUpdateAsync();
     }
 
     private void OnLogChanged()

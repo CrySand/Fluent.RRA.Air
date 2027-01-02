@@ -45,3 +45,8 @@ public interface IVersionCheckProvider
 {
     Task<GameVersionReport> CheckVersionAsync(string gameDirectory, CancellationToken cancellationToken = default);
 }
+
+public interface IAppUpdateProvider
+{
+    Task<AppUpdateRelease> GetLatestReleaseAsync(CancellationToken cancellationToken = default);
+}

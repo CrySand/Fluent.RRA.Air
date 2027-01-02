@@ -2,10 +2,10 @@
 ; Per-user install; no administrator prompt and no browser/HTML auto-open.
 
 #define MyAppName "Fluent.RRA Air"
-#define MyAppVersion "0.2.2"
+#define MyAppVersion "0.2.3"
 #define MyAppPublisher "Fluent.RRA Air Project"
 #define MyAppExeName "Fluent.RRA.Air.exe"
-#define MyPayloadDir "..\dist\Fluent.RRA.Air-v0.2.2-win-x64-portable"
+#define MyPayloadDir "..\dist\Fluent.RRA.Air-v0.2.3-win-x64-portable"
 
 #if !FileExists(AddBackslash(MyPayloadDir) + "Fluent.RRA.Air.exe")
   #error Air portable payload is missing; stage the portable directory first.
@@ -17,8 +17,8 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} v{#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-VersionInfoVersion=0.2.2.0
-VersionInfoProductVersion=0.2.2
+VersionInfoVersion=0.2.3.0
+VersionInfoProductVersion=0.2.3
 VersionInfoProductName=Fluent.RRA Air
 VersionInfoDescription=Fluent.RRA Air Setup
 VersionInfoCompany=Fluent.RRA Air Project

@@ -2,7 +2,7 @@ namespace Fluent.RRA.Air.Core.Models;
 
 public static class AirVersion
 {
-    public const string Current = "0.2.2";
+    public const string Current = "0.2.3";
 }
 
 public enum ServerKind
@@ -168,3 +168,14 @@ public sealed record LocalValidationReport(
 
 public sealed record BackupEntry(string Kind, string Path, DateTime? Timestamp, long SizeBytes);
 public sealed record BackupInventory(string ConfigBackupDirectory, string ConversionBackupRoot, IReadOnlyList<BackupEntry> Entries);
+
+public sealed record AppUpdateRelease(string TagName, string ReleaseUrl);
+
+public sealed record AppUpdateCheckResult(
+    bool Success,
+    string CurrentVersion,
+    string? LatestVersion,
+    bool UpdateAvailable,
+    string ReleaseUrl,
+    string RepositoryUrl,
+    string? ErrorMessage = null);

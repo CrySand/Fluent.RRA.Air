@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.2.2-38bdf8?style=flat-square" alt="Version v0.2.2">
+  <img src="https://img.shields.io/badge/version-v0.2.3-38bdf8?style=flat-square" alt="Version v0.2.3">
   <img src="https://img.shields.io/badge/platform-Windows%2010%202004%2B%20%C2%B7%20x64-2563eb?style=flat-square&logo=windows11&logoColor=white" alt="Windows 10 2004+ x64">
   <img src="https://img.shields.io/badge/UI-WinUI%203%20%C2%B7%20Windows%20App%20SDK%202.7.2-6366f1?style=flat-square" alt="WinUI 3 · Windows App SDK 2.7.2">
   <img src="https://img.shields.io/badge/.NET-10%20self--contained-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET 10 self-contained">
@@ -13,42 +13,43 @@
 
 ## 📖 简介 / Introduction
 
-**Fluent.RRA Air** 是面向 Windows 10/11 x64 的轻量原神桌面启动器，延续 **Fluent.RRA** 的界面语言与视觉风格。它专注于：**启动游戏**、**切换服务器**、**分辨率与窗口模式**，提供只读的**版本检查**与**本地校验**能力。v0.2.2 起“游戏参数”页按 Fluent.RRA 的布局重新排布：版本与维护、服务器切换、分辨率与窗口一屏看全。
+**Fluent.RRA Air** 是面向 Windows 10/11 x64 的轻量原神桌面启动器，延续 **Fluent.RRA** 的界面语言与视觉风格。它专注于：**启动游戏**、**切换服务器**、**分辨率与窗口模式**，提供只读的**版本检查**与**本地校验**能力。“游戏参数”页按 Fluent.RRA 的布局排布：版本与维护、服务器切换、分辨率与窗口一屏看全；侧边栏底部、“设置”上方新增“更新软件”，可比较当前版本与 Git 仓库最新版本，并在每次打开软件时提醒新版本。
 
-从 **v0.2.0** 起，Air 采用前后端分离的模块化架构：核心能力位于独立的 `AirCore` 类库，界面只负责显示与事件转发；启动、画面、区服转换、客户端识别、版本检查、备份与日志诊断各自拥有明确边界，维护其中一个模块不再牵动全部功能。
+从 **v0.2.0** 起，Air 采用前后端分离的模块化架构：核心能力位于独立的 `AirCore` 类库，界面只负责显示与事件转发；启动、画面、区服转换、客户端识别、版本检查、软件更新、备份与日志诊断各自拥有明确边界，维护其中一个模块不再牵动全部功能。
 
 它的两套独立美术主题是 **绯樱梦色 Sakura Reverie**（珍珠樱粉、淡紫薄雾、莓玫瑰与兰花紫）与 **星夜幻境 Starry Nocturne**（靛蓝暗部、群青到暮紫、极光青与薰衣草），支持简体中文、English 与 日本語。
 
-**Fluent.RRA Air** is a lightweight Genshin Impact desktop launcher for Windows 10/11 x64, sharing the visual language of Fluent.RRA. It focuses on **launching the game**, **switching servers**, **resolution and window modes**, plus read-only **version check and local verification**. Since v0.2.2 the Game Parameters page follows the Fluent.RRA layout: version and maintenance, server switch, and resolution and window settings all fit on one screen. Since v0.2.0 the backend lives in the separate `AirCore` library with seven independent modules; the WinUI layer only renders state and forwards events.
+**Fluent.RRA Air** is a lightweight Genshin Impact desktop launcher for Windows 10/11 x64, sharing the visual language of Fluent.RRA. It focuses on **launching the game**, **switching servers**, **resolution and window modes**, plus read-only **version check and local verification**. The Game Parameters page follows the Fluent.RRA layout: version and maintenance, server switch, and resolution and window settings all fit on one screen. The sidebar footer above Settings now has “Update Software”, which compares the running version with the latest Git release and reminds you once per launch when a newer version exists. Since v0.2.0 the backend lives in the separate `AirCore` library with eight independent modules; the WinUI layer only renders state and forwards events.
 
 > [!NOTE]
-> 当前版本 **v0.2.2**。旧版用户的设置、`config.ini` 备份与客户端转换缓存会原样沿用，无需重新配置或重新转换。
+> 当前版本 **v0.2.3**。旧版用户的设置、`config.ini` 备份与客户端转换缓存会原样沿用，无需重新配置或重新转换。
 
 ## ✨ 亮点 / Highlights
 
 | | 体验 | 说明 |
 |---|---|---|
 | 🚀 | **启动与运行** | 选择 `YuanShen.exe` 或 `GenshinImpact.exe` 后按需启动，实时显示运行状态、游戏 PID 与日志；可随时结束本次游戏会话。 |
+| ⬆️ | **更新软件** | 侧边栏底部、“设置”上方新增 **更新软件**：检查当前版本并与 Git 仓库最新版本比对，弹窗显示当前版本、Git 最新版本与检查结果，按钮链接到 Git 仓库 / 发布页。发现新版本时只在每次打开软件时提醒一次，不会在使用途中重复提醒，也不自动下载或安装。 |
 | 🪟 | **分辨率与窗口** | 沿用游戏内设置，或选择窗口化、无边框窗口、全屏、独占全屏；可指定 1280×720 至 3840×2160 预设或自定义宽高，并在页面上直接预览启动参数。仅下次启动生效。 |
 | 🔁 | **三服切换** | **官方服（国服）**、**B服（Bilibili）**、**国际服（Global）**，外加不修改 `config.ini` 的自动模式。国服官服与 B 服切换渠道配置；国际服通过官方客户端差异完成内容转换。 |
-| 🧭 | **版本检查（只读）** | 在“游戏参数”页读取本地游戏版本，对照官方国服 / 国际服最新版本，并说明当前版本是否已具备官服与国际服同版本转换资料。v0.2.2 起可一键“刷新版本”“本地校验”，并可下载 / 更新区服转换资料；不会自动替换或修复游戏客户端。 |
+| 🧭 | **版本检查（只读）** | 在“游戏参数”页读取本地游戏版本，对照官方国服 / 国际服最新版本，并说明当前版本是否已具备官服与国际服同版本转换资料。v0.2.3 起可一键“刷新版本”“本地校验”，并可下载 / 更新区服转换资料；不会自动替换或修复游戏客户端。 |
 | 💾 | **有备份的修改** | `config.ini` 修改前先写入备份，失败回滚；国际服客户端转换在隔离目录逐文件校验后才提交，旧文件保留在本地转换备份中。 |
 | 🎨 | **绯樱梦色 · 默认浅色** | 珍珠樱粉渐变到淡紫薄雾，原创飘瓣与光斑叠层；莓玫瑰主按钮、兰花紫强调与浅底深字日志。 |
 | 🌌 | **星夜幻境 · 可选深色** | 靛蓝暗部、蓝紫至暮紫夜空与原创星幕；薰衣草主按钮、极光青强调与暖白文字，支持跟随系统。 |
 | 🪟 | **现代 Fluent 界面** | WinUI 3 原生控件，云母 / 云母 Alt / 桌面亚克力材质，浅色、深色、跟随系统三种外观。 |
 | 🌏 | **真正可用的三语界面** | 简体中文、English、日本語运行时切换并持久化；静态页面、下拉选项、动态状态、启动参数预览、版本检查状态与版本说明同步更新。 |
-| 🧱 | **模块化工程边界** | `AirCore` 提供七个独立模块与组合根，WinUI 只保留界面与事件转发；Helper、MetaService、原生 Host 各负其责。旧版设置、备份、缓存路径与协议保持不变。 |
+| 🧱 | **模块化工程边界** | `AirCore` 提供八个独立模块与组合根，WinUI 只保留界面与事件转发；Helper、MetaService、原生 Host 各负其责。旧版设置、备份、缓存路径与协议保持不变。 |
 
 ## 🖼️ 界面预览 / Gallery
 
-以下画面取自 **Fluent.RRA Air** v0.2.2 实机窗口（约 1280×720）；“游戏参数”页已按 Fluent.RRA 原版布局重新排布。
+以下画面取自 **Fluent.RRA Air** v0.2.3 实机窗口（约 1280×720）；“游戏参数”页已按 Fluent.RRA 原版布局重新排布，侧边栏底部、“设置”上方新增“更新软件”。
 
 ### 🌸 绯樱梦色 · 默认浅色
 
 | 🏠 主页 | 🎮 游戏参数 |
 | :---: | :---: |
 | ![主页：启动与运行状态](docs/assets/air-home-light.png) | ![游戏参数：客户端、服务器切换、分辨率与窗口](docs/assets/air-game-setup.png) |
-| 启动、结束与运行日志集中在清透珍珠面板，空闲保持静默。 | 选择客户端路径，切换服务器，设置窗口模式与分辨率；v0.2.2 起一屏展示版本维护、服务器切换与分辨率设置。 |
+| 启动、结束与运行日志集中在清透珍珠面板，空闲保持静默。 | 选择客户端路径，切换服务器，设置窗口模式与分辨率；v0.2.3 起一屏展示版本维护、服务器切换与分辨率设置。 |
 
 | ⚙️ 设置 | 🌏 English Settings |
 | :---: | :---: |
@@ -68,11 +69,13 @@
 
 从 **[Releases](https://github.com/CrySand/Fluent.RRA.Air/releases/latest)** 选择任一方式：
 
-- **安装器（推荐）**：运行 `Fluent.RRA.Air-Setup-v0.2.2-win-x64.exe`，按用户安装到 `%LOCALAPPDATA%\Programs\Fluent.RRA.Air`，无需管理员权限；沿用 v0.1.x 的同一 `AppId` 与安装目录，升级时保留程序目录中的设置、备份与转换缓存。安装器启动时不会自动打开任何 HTML 或页面。
-- **便携版**：下载 `Fluent.RRA.Air-v0.2.2-win-x64-portable.zip`，解压到可写目录后运行 `Fluent.RRA.Air.exe`。
+- **安装器（推荐）**：运行 `Fluent.RRA.Air-Setup-v0.2.3-win-x64.exe`，按用户安装到 `%LOCALAPPDATA%\Programs\Fluent.RRA.Air`，无需管理员权限；沿用 v0.1.x 的同一 `AppId` 与安装目录，升级时保留程序目录中的设置、备份与转换缓存。安装器启动时不会自动打开任何 HTML 或页面。
+- **便携版**：下载 `Fluent.RRA.Air-v0.2.3-win-x64-portable.zip`，解压到可写目录后运行 `Fluent.RRA.Air.exe`。
 
-> 使用说明书：[文字版](docs/UserManual-v0.2.2.md)
-> 更新公告：[v0.1.1 → v0.2.2](docs/Release-Announcement-v0.1.1-to-v0.2.2.md)
+> 使用说明书：[文字版](docs/UserManual-v0.2.3.md)
+> 更新公告：[v0.1.1 → v0.2.3](docs/Release-Announcement-v0.1.1-to-v0.2.3.md)
+
+> **更新软件**：点击侧边栏底部的 **更新软件** 可随时比较当前版本与 Git 仓库最新版本；当 Git 上有新版本时，每次打开软件会提醒一次，不会在使用途中重复弹出。检查为只读，更新需前往 Git 仓库手动下载。
 
 1. 首次启动进入 **游戏参数**，点击 **选择游戏路径**，选择国服 `YuanShen.exe` 或国际服 `GenshinImpact.exe`。
 2. 应用会读取当前可执行文件与 `config.ini` 的渠道，并据此显示“当前生效”的服务器。
@@ -143,6 +146,20 @@
 - 服务器切换卡片内的“区服转换资料（可选下载）”提供 **下载 / 更新资料** 按钮，用于下载并校验 B 服切换所需的官方运行库。
 - `GameMaintenanceModule` 仍作为独立后端模块存在；后续若接入客户端下载或修复能力，可在同一模块边界内完成，不影响启动、画面与区服转换模块。
 
+### ⬆️ 更新软件（AppUpdate）
+
+| 场景 | 行为 |
+|---|---|
+| **手动检查** | 点击侧边栏底部、“设置”上方的 **更新软件**：读取 Git 仓库（`CrySand/Fluent.RRA.Air`）的最新发布版本，与当前运行版本比对；弹窗显示当前版本、Git 最新版本和检查结果。 |
+| **有更新** | 当前版本低于 Git 最新版本时，弹窗提示发现新版本；主按钮 **前往更新** 打开 Git 仓库的最新发布页。 |
+| **已是最新** | 当前版本等于或高于 Git 最新版本时提示已是最新；主按钮 **前往 Git 仓库** 打开仓库主页。 |
+| **检查失败** | 网络或接口不可用时如实提示失败原因；仍可点击按钮打开 Git 仓库查看最新版本。 |
+| **启动提醒** | 每次打开软件时自动检查一次；只有在 Git 有新版本时才弹出一次提醒，可直接 **前往更新** 或 **稍后再说**。关闭后本次使用期间不再提醒，没有常驻横幅或角标；需要时可随时手动检查。 |
+| **只读、不自动安装** | 版本检查只读取 Git 仓库的版本信息，不下载、不安装、不改动游戏或软件文件；更新由你前往 Git 仓库手动下载。 |
+
+- 版本号按数字逐段比较（例如 v0.10.0 高于 v0.9.9），不支持的标签会被忽略；Git 接口不可用时依次回退到标签列表和发布页跳转。
+- 更新检查只访问公开的 `github.com` / `api.github.com` 版本信息；检查失败不会影响启动游戏、换服与画面设置。
+
 ### 💾 备份（Backup）与 🩺 诊断（Diagnostics）
 
 - `BackupModule` 只读汇总 `backups\` 中的 `config.ini` 备份与 `game-profiles\client-diff\genshin\` 下的客户端转换备份；不改动备份内容。
@@ -162,11 +179,12 @@ AirCore (Fluent.RRA.Air.Core)
   ├─ Modules/ServerConversion             区服目录与转换编排
   ├─ Modules/GameInstallation             客户端识别、config.ini、本地版本
   ├─ Modules/GameMaintenance              只读版本检查（更新/修复扩展点）
+  ├─ Modules/AppUpdate                    当前版本与 Git 最新版本比对
   ├─ Modules/Backup                       备份只读清单
   └─ Modules/Diagnostics                  线程安全日志缓冲
         │  ports & adapters
         ▼
-HostIpcClient / MetaServiceClient / ChannelProfileService / SettingsStore
+HostIpcClient / MetaServiceClient / ChannelProfileService / GitHubUpdateClient / SettingsStore
         │
         ├─ AirHelper\ + native\ Host      进程启动、窗口参数、config.ini 渠道写入
         ├─ AirMetaService\                官方元数据、版本检查、客户端差异转换
@@ -180,6 +198,7 @@ HostIpcClient / MetaServiceClient / ChannelProfileService / SettingsStore
 | **ServerConversion** | 布局判断、官方客户端差异编排、渠道事务、进度上报 | 通过 `IClientConverter`、`IChannelProfileService`、`IHostClientFactory` 端口协作 |
 | **GameInstallation** | 识别 `YuanShen.exe` / `GenshinImpact.exe`、读取 `config.ini` 与本地版本 | 无 |
 | **GameMaintenance** | 版本检查编排与结果模型；预留更新/修复扩展点 | `IVersionCheckProvider` 与客户端识别 |
+| **AppUpdate** | 读取 Git 仓库最新发布版本、与当前版本比较并给出仓库 / 发布页链接 | `IAppUpdateProvider`；只读公开接口 |
 | **Backup** | 配置备份与转换备份的只读清单 | 无 |
 | **Diagnostics** | 日志缓冲、时间戳与裁剪 | 无 |
 
@@ -212,7 +231,7 @@ dotnet build Fluent.RRA.Air.csproj -c Release -p:Platform=x64
 自检与版本检查：
 
 ```powershell
-# 七个核心模块与组合根自检（232 项断言）
+# 八个核心模块与组合根自检（256 项断言）
 dotnet run --project tests\AirCore.SelfTest\AirCore.SelfTest.csproj -c Release
 
 # MetaService 基础自检与版本
@@ -231,10 +250,10 @@ dotnet run --project tests\AirCore.SelfTest\AirCore.SelfTest.csproj -c Release
 |---|---|
 | `App.xaml`、`MainWindow.xaml`、`MainWindow.xaml.cs` | WinUI 3 界面、主题色令牌与事件转发（不含业务编排） |
 | `LocalizationService.cs` | 三语资源与运行时本地化 |
-| `AirCore\` | 前后端分离的核心类库：模型、端口、设置、七个模块、基础设施适配器与组合根 `AirApplication` |
+| `AirCore\` | 前后端分离的核心类库：模型、端口、设置、八个模块、基础设施适配器与组合根 `AirApplication` |
 | `AirCore\Settings\` | 旧版字段兼容的 `LauncherSettings` 与 `SettingsStore` |
-| `AirCore\Modules\` | Launch / Display / ServerConversion / GameInstallation / GameMaintenance / Backup / Diagnostics |
-| `tests\AirCore.SelfTest\` | 无外部测试框架依赖的模块自检（假 Host、假转换器、假区服资料、假版本提供器） |
+| `AirCore\Modules\` | Launch / Display / ServerConversion / GameInstallation / GameMaintenance / AppUpdate / Backup / Diagnostics |
+| `tests\AirCore.SelfTest\` | 无外部测试框架依赖的模块自检（假 Host、假转换器、假区服资料、假版本提供器、假软件更新提供器） |
 | `AirHelper\` | 按需管理员 Helper（命名管道服务） |
 | `AirMetaService\` | 官方 Sophon 客户端差异转换、官方元数据与只读版本检查 |
 | `native\` | 最小原生 Host：启动进程、窗口/分辨率参数、`config.ini` 渠道写入与备份 |
@@ -248,6 +267,7 @@ dotnet run --project tests\AirCore.SelfTest\AirCore.SelfTest.csproj -c Release
 - 程序目录中的 `Fluent.RRA.Air.settings.json` 保持原文件名、位置与 JSON 字段，旧分支别名 `cn-official-default` 会归一化为 `cn-official-official`。
 - `backups\` 与 `game-profiles\client-diff\genshin\` 路径不变，历史备份与转换缓存继续可用。
 - Helper 协议与原生 Host ABI 未变；`MetaService convert-client` 行为未变，新增 `version-check` 子命令。
+- 新增的“更新软件”只做只读版本比较，不改变设置文件、备份、缓存或游戏文件格式。
 - 安装器沿用同一 `AppId`（`6E7A1B8C-4D2F-4A7B-9C1D-2F8E5A6B7C9D`）、相同默认安装目录与 `UsePreviousAppDir=yes`，升级时静默覆盖程序文件，不清理用户设置、备份与转换缓存。
 
 ## 🧾 许可与致谢 / Credits
@@ -257,4 +277,4 @@ dotnet run --project tests\AirCore.SelfTest\AirCore.SelfTest.csproj -c Release
 - 界面字体使用 **MiSans Regular**，等宽日志字体使用 **Cascadia Mono**；字体文件与相关许可说明位于 `Assets\Fonts\`。
 - 游戏名称、区服清单与客户端下载内容归其各自权利人所有；本项目仅提供本地启动与客户端/渠道切换工具。
 
-<p align="center"><sub>Fluent.RRA Air · 轻量启动与转服 · v0.2.2</sub></p>
+<p align="center"><sub>Fluent.RRA Air · 轻量启动与转服 · v0.2.3</sub></p>
