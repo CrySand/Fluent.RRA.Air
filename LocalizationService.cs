@@ -25,7 +25,7 @@ public static class LocalizationService
         ["启动游戏"] = "Launch Game",
         ["结束游戏"] = "End Game",
         ["状态：就绪"] = "Status: Ready",
-        ["运行日志  ·  Fluent.RRA Air v0.2.1"] = "Run Log  ·  Fluent.RRA Air v0.2.1",
+        ["运行日志  ·  Fluent.RRA Air v0.2.2"] = "Run Log  ·  Fluent.RRA Air v0.2.2",
         ["管理游戏客户端与服务器切换。"] = "Manage the game client and server selection.",
         ["选择游戏路径"] = "Choose Game Path",
         ["尚未选择游戏路径"] = "No game path selected",
@@ -75,7 +75,7 @@ public static class LocalizationService
         ["状态：正在请求管理员 Air Helper…"] = "Status: Requesting the Air Helper…",
         ["状态：正在通过 Helper 启动游戏…"] = "Status: Launching the game through the Helper…",
         ["状态：启动失败，请查看日志"] = "Status: Launch failed — see the log",
-        ["Fluent.RRA Air v0.2.1 · 空闲待命"] = "Fluent.RRA Air v0.2.1 · Idle",
+        ["Fluent.RRA Air v0.2.2 · 空闲待命"] = "Fluent.RRA Air v0.2.2 · Idle",
         ["自动模式：后续启动将保持 config.ini 渠道不变。"] = "Auto mode: future launches leave the config.ini channel unchanged.",
         ["请先选择有效的游戏路径。"] = "Please choose a valid game path first.",
         ["状态：启动失败 ({0})"] = "Status: Launch failed ({0})",
@@ -147,6 +147,24 @@ public static class LocalizationService
         ["游戏修复暂未开放：当前版本仅提供只读版本检查与本地校验，请使用官方启动器修复游戏。"] = "Game repair is not available yet: this version provides read-only version checks and local verification. Use the official launcher to repair the game.",
         ["游戏更新暂未开放：当前版本仅提供只读版本检查，请使用官方启动器更新游戏。"] = "Game update is not available yet: this version provides read-only version checks. Use the official launcher to update the game.",
         ["预下载暂未开放：当前版本仅提供只读版本检查。"] = "Pre-download is not available yet: this version provides read-only version checks.",
+        ["游戏选项"] = "Game Options",
+        ["注入选项"] = "Injection Options",
+        ["备份与恢复"] = "Backup & Restore",
+        ["未绑定"] = "Not bound",
+        ["未选择客户端"] = "No client selected",
+        ["官方版本检查失败：{0}"] = "Official version check failed: {0}",
+        ["当前版本仅提供备份记录查看，创建与恢复备份功能暂未开放。"] = "This version only shows backup records; creating or restoring backups is not available yet.",
+        ["请先等待当前任务结束或关闭游戏，再查看备份记录。"] = "Wait for the current task to finish or close the game before viewing backup records.",
+        ["配置备份：{0} 份"] = "Config backups: {0}",
+        ["客户端转换备份：{0} 份"] = "Client conversion backups: {0}",
+        ["配置备份位置："] = "Config backup location: ",
+        ["客户端转换备份位置："] = "Client conversion backup location: ",
+        ["Fluent.RRA Air 是轻量启动器，不包含注入功能；以下选项仅作界面预览，均不可用。"] = "Fluent.RRA Air is a lightweight launcher without injection features; the options below are a layout preview only and are all unavailable.",
+        ["自动（不修改渠道）"] = "Auto (do not change channel)",
+        ["官方服 | Official | Official"] = "Official | Official | Official",
+        ["渠道服 | Bili | Default"] = "Bilibili | Bili | Default",
+        ["国际服 | Official | Default"] = "Global | Official | Default",
+        ["未启用（Air 不包含注入功能）"] = "Disabled (Air does not include injection)",
     };
 
     private static readonly Dictionary<string, string> Ja = new()
@@ -161,7 +179,7 @@ public static class LocalizationService
         ["启动游戏"] = "ゲームを起動",
         ["结束游戏"] = "ゲームを終了",
         ["状态：就绪"] = "状態：準備完了",
-        ["运行日志  ·  Fluent.RRA Air v0.2.1"] = "実行ログ  ·  Fluent.RRA Air v0.2.1",
+        ["运行日志  ·  Fluent.RRA Air v0.2.2"] = "実行ログ  ·  Fluent.RRA Air v0.2.2",
         ["管理游戏客户端与服务器切换。"] = "ゲームクライアントとサーバー切替を管理します。",
         ["选择游戏路径"] = "ゲームのパスを選択",
         ["尚未选择游戏路径"] = "ゲームのパスが未選択です",
@@ -211,7 +229,7 @@ public static class LocalizationService
         ["状态：正在请求管理员 Air Helper…"] = "状態：Air Helper を要求しています…",
         ["状态：正在通过 Helper 启动游戏…"] = "状態：Helper 経由でゲームを起動しています…",
         ["状态：启动失败，请查看日志"] = "状態：起動に失敗しました。ログを確認してください",
-        ["Fluent.RRA Air v0.2.1 · 空闲待命"] = "Fluent.RRA Air v0.2.1 · 待機中",
+        ["Fluent.RRA Air v0.2.2 · 空闲待命"] = "Fluent.RRA Air v0.2.2 · 待機中",
         ["自动模式：后续启动将保持 config.ini 渠道不变。"] = "自動モード：次回以降の起動では config.ini のチャネルを変更しません。",
         ["请先选择有效的游戏路径。"] = "先に有効なゲームパスを選択してください。",
         ["状态：启动失败 ({0})"] = "状態：起動に失敗しました ({0})",
@@ -280,6 +298,24 @@ public static class LocalizationService
         ["游戏修复暂未开放：当前版本仅提供只读版本检查与本地校验，请使用官方启动器修复游戏。"] = "ゲーム修復は未対応です。このバージョンは読み取り専用のバージョン確認とローカル検証のみを提供します。公式ランチャーでゲームを修復してください。",
         ["游戏更新暂未开放：当前版本仅提供只读版本检查，请使用官方启动器更新游戏。"] = "ゲーム更新は未対応です。このバージョンは読み取り専用のバージョン確認のみを提供します。公式ランチャーでゲームを更新してください。",
         ["预下载暂未开放：当前版本仅提供只读版本检查。"] = "事前ダウンロードは未対応です。このバージョンは読み取り専用のバージョン確認のみを提供します。",
+        ["游戏选项"] = "ゲームオプション",
+        ["注入选项"] = "インジェクションオプション",
+        ["备份与恢复"] = "バックアップと復元",
+        ["未绑定"] = "未割り当て",
+        ["未选择客户端"] = "クライアント未選択",
+        ["官方版本检查失败：{0}"] = "公式バージョン確認に失敗しました：{0}",
+        ["当前版本仅提供备份记录查看，创建与恢复备份功能暂未开放。"] = "このバージョンはバックアップ記録の表示のみ対応しており、作成・復元はまだ利用できません。",
+        ["请先等待当前任务结束或关闭游戏，再查看备份记录。"] = "現在のタスクの完了またはゲーム終了を待ってから、バックアップ記録を確認してください。",
+        ["配置备份：{0} 份"] = "設定バックアップ：{0} 件",
+        ["客户端转换备份：{0} 份"] = "クライアント変換バックアップ：{0} 件",
+        ["配置备份位置："] = "設定バックアップの場所：",
+        ["客户端转换备份位置："] = "クライアント変換バックアップの場所：",
+        ["Fluent.RRA Air 是轻量启动器，不包含注入功能；以下选项仅作界面预览，均不可用。"] = "Fluent.RRA Air は軽量ランチャーであり、インジェクション機能は含みません。以下の項目は画面レイアウトのプレビューのみで、いずれも利用できません。",
+        ["自动（不修改渠道）"] = "自動（チャネルを変更しない）",
+        ["官方服 | Official | Official"] = "公式服 | Official | Official",
+        ["渠道服 | Bili | Default"] = "Bilibili服 | Bili | Default",
+        ["国际服 | Official | Default"] = "グローバル | Official | Default",
+        ["未启用（Air 不包含注入功能）"] = "無効（Air にはインジェクション機能がありません）",
     };
 
     public static void SetLanguage(string? language)
@@ -338,27 +374,30 @@ public static class LocalizationService
         SetLanguage(language);
         if (CurrentLanguage == English)
         {
-            return "Fluent.RRA Air v0.2.1 · What's new since v0.1.1\n\n" +
-                "• A brand-new Game Parameters page, laid out like Fluent.RRA: version info and everyday maintenance buttons top left, server switch top right, resolution and window settings below. Everything fits on one screen with no cut-off or crowding.\n" +
-                "• A clearer version area: it shows both the installed config version and the game script version. “Refresh” looks up the latest official version, and “Verify” checks that local game files and versions agree. Repair, Update and Preload are placeholders for now and remind you to use the official launcher.\n" +
-                "• Server Switch now includes “Server conversion data (optional download)” with a working “Download / Update data” button that fetches and checks the files needed for switching servers.\n" +
-                "• Clearer work behind the scenes: launching the game, window and resolution, server switching, file detection, version checks, backups and logs each look after their own part, so changing one area is less likely to affect the others and the app runs more steadily.\n" +
-                "• Launching and stopping the game, switching between the three servers, resolution and window modes, both themes, all three materials and the Chinese / English / Japanese interface are all kept. Existing settings, backups and conversion data carry over without reconfiguration.";
+            return "Fluent.RRA Air v0.2.2 · What's new since v0.1.1\n\n" +
+                "• The Game Parameters page now fully follows the Fluent.RRA layout: two tabs (Game Options / Injection Options) sit at the top left, with Choose Game Path and Backup & Restore buttons at the top right. Version info and maintenance buttons are top left, server switch top right, and resolution and window settings below, all on one screen without cut-off or crowding.\n" +
+                "• The line under the maintenance buttons is back to the simple “Game files have not been scanned yet.”; Refresh and Verify now update the version details and tooltip quietly instead of putting a long summary into that line.\n" +
+                "• The server drop-down now shows full names such as “官方服 | Official | Official”, with both the selected text and the opened choices horizontally centered, matching Fluent.RRA.\n" +
+                "• Fixed the “Download / Update data” and “Convert” capsule buttons to match the repaired Fluent.RRA: when unavailable they now use a soft pink fill with deep plum text, and their size and corner radius follow the original, so they no longer look stretched.\n" +
+                "• The Injection Options tab is a layout preview only (Fluent.RRA Air has no injection features and those switches are disabled). The Backup & Restore button shows existing backup records.\n" +
+                "• Refresh, Verify, server conversion data download, launching the game, three-server switching, resolution and window modes, both themes, all three materials and the Chinese / English / Japanese interface are all kept. Existing settings, backups and conversion data carry over.";
         }
         if (CurrentLanguage == Japanese)
         {
-            return "Fluent.RRA Air v0.2.1 · v0.1.1 からの更新\n\n" +
-                "• Fluent.RRA と同じ配置の新しい「ゲームパラメータ」ページ：左上にバージョン情報とよく使うメンテナンスボタン、右上にサーバー切替、下に解像度とウィンドウ設定を置き、すべてが画面内に収まるようになりました。\n" +
-                "• バージョン欄が見やすくなりました：インストール設定バージョンとゲームスクリプトバージョンを並べて表示します。「再読込」で公式の最新版を確認し、「検証」でローカルのファイルとバージョンの整合性を確認できます。修復・更新・事前取得ボタンは現在配置のみで、押すと公式ランチャーの利用を案内します。\n" +
-                "• サーバー切替に「サーバー変換データ（任意ダウンロード）」を追加し、「データをダウンロード / 更新」ボタンから切替に必要なファイルを取得して検証できるようになりました。\n" +
-                "• 裏側の役割を整理：ゲーム起動、ウィンドウと解像度、サーバー切替、ファイル認識、バージョン確認、バックアップ、ログがそれぞれ担当範囲を持ち、1 か所の変更が他へ影響しにくくなり、動作が安定しました。\n" +
-                "• ゲームの起動と終了、3 サーバーの切替、解像度とウィンドウモード、2 種類のテーマ、3 種類の素材、中国語 / 英語 / 日本語 UI はすべてそのままです。既存の設定、バックアップ、変換データも引き継がれます。";
+            return "Fluent.RRA Air v0.2.2 · v0.1.1 からの更新\n\n" +
+                "• 「ゲームパラメータ」ページが Fluent.RRA と同じレイアウトになりました。左上に「ゲームオプション / インジェクションオプション」のタブ、右上に「ゲームパスを選択」と「バックアップと復元」のボタンを配置し、左上にバージョン情報とメンテナンスボタン、右上にサーバー切替、下に解像度とウィンドウ設定を置き、すべて画面内に収まります。\n" +
+                "• メンテナンスボタンの下の表示が「ゲームファイルはまだスキャンされていません。」に戻りました。「再読込」と「検証」の結果はバージョン情報とヒントだけを更新し、長い説明をこの行に表示しません。\n" +
+                "• サーバーのドロップダウンに「官方服 | Official | Official」のような完全な名前を表示し、選択中の文字と展開後の項目を水平中央に揃えて Fluent.RRA と同じにしました。\n" +
+                "• 「ダウンロード / 更新」と「変換」のカプセルボタンのスタイルを修正し、修正済みの Fluent.RRA と揃えました。無効時は淡いピンクの背景に濃い梅色の文字になり、サイズと角丸も元に合わせたため、引き伸ばされたように見えなくなります。\n" +
+                "• 「インジェクションオプション」タブはレイアウトのプレビューのみです（Fluent.RRA Air にはインジェクション機能がなく、スイッチは無効です）。「バックアップと復元」ボタンでは既存のバックアップ記録を確認できます。\n" +
+                "• 再読込、検証、サーバー変換データのダウンロード、ゲーム起動、3 サーバーの切替、解像度とウィンドウモード、2 種類のテーマ、3 種類の素材、中国語 / 英語 / 日本語 UI はすべてそのままです。既存の設定、バックアップ、変換データも引き継がれます。";
         }
-        return "Fluent.RRA Air v0.2.1 · 从 v0.1.1 以来的更新\n\n" +
-            "• 全新的“游戏参数”页，按 Fluent.RRA 的样式排布：上方左边是版本信息和常用维护按钮，右边是服务器切换，下方是分辨率和窗口设置。所有内容一屏显示，不再被截断，也不会挤在一起。\n" +
-            "• 版本栏更直观：同时显示安装配置版本和游戏脚本版本。“刷新版本”可查询官方最新版本，“本地校验”可检查本机游戏文件是否完整、版本是否一致。修复、更新、预下载按钮目前只占位置，点击会提示使用官方启动器。\n" +
-            "• 服务器切换新增“区服转换资料（可选下载）”，点击“下载 / 更新资料”即可获取并检查换服所需的文件。\n" +
-            "• 后台分工更清楚：启动游戏、窗口与分辨率、换服、文件识别、版本检查、备份和日志各自负责一块，改动其中一个功能不容易波及其他功能，运行更稳定。\n" +
-            "• 启动与结束游戏、三服切换、分辨率与窗口模式、两套主题、三种材质和中文 / English / 日本語界面全部保留；原有设置、备份和转换资料继续沿用，无需重新配置。";
+        return "Fluent.RRA Air v0.2.2 · 从 v0.1.1 以来的更新\n\n" +
+            "• “游戏参数”页完整采用 Fluent.RRA 的布局：左上新增“游戏选项 / 注入选项”页签，右上新增“备份与恢复”按钮；版本信息与维护按钮在左上，服务器切换在右上，分辨率和窗口设置在下方，一屏看全，不再截断或挤在一起。\n" +
+            "• 维护按钮下方恢复为简洁的“尚未扫描游戏文件。”；刷新版本和本地校验只在后台更新版本信息与提示，不再把一长串文字塞进状态行。\n" +
+            "• 服务器下拉框显示完整名称（例如“官方服 | Official | Official”），文字和展开后的选项都水平居中，与 Fluent.RRA 保持一致。\n" +
+            "• 修正了“下载 / 更新资料”和“转换”胶囊按钮的样式：与修复后的 Fluent.RRA 一致，不可点击时改为淡粉底配深梅色文字，按钮尺寸与圆角也按原版调整，不再显得被拉长。\n" +
+            "• 注入选项页签目前仅作界面预览（Fluent.RRA Air 不包含注入功能，相关开关不可用）；“备份与恢复”按钮可查看现有备份记录。\n" +
+            "• 刷新版本、本地校验、区服转换资料下载、启动游戏、三服切换、分辨率与窗口模式、两套主题、三种材质和三语界面都保留；原有设置、备份和转换资料继续沿用。";
     }
 }

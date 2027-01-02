@@ -274,7 +274,8 @@
                                         </VisualState>
                                         <VisualState x:Name="Disabled">
                                             <VisualState.Setters>
-                                                <Setter Target="Chrome.Opacity" Value="0.35" />
+                                                <Setter Target="Chrome.Background" Value="{StaticResource AppControlFillDisabledBrush}" />
+                                                <Setter Target="ContentPresenter.Foreground" Value="{StaticResource AppDisabledTextBrush}" />
                                             </VisualState.Setters>
                                         </VisualState>
                                     </VisualStateGroup>

@@ -2,7 +2,7 @@
     x:Class="Fluent.RRA.Air.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="Fluent.RRA Air · v0.2.1">
+    Title="Fluent.RRA Air · v0.2.2">
 
     <Grid x:Name="Root" Background="{StaticResource AppBackdropBrush}">
         <Grid.RowDefinitions>
@@ -19,7 +19,7 @@
         <Grid x:Name="TitleBarDragRegion" Grid.Row="0" Padding="16,0" Background="Transparent">
             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                 <Image Source="Assets/Icons/AppIcon32.png" Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center" />
-                <TextBlock x:Name="TitleBarBrandText" Text="Fluent.RRA Air · v0.2.1" FontFamily="{StaticResource AppMediumFont}"
+                <TextBlock x:Name="TitleBarBrandText" Text="Fluent.RRA Air · v0.2.2" FontFamily="{StaticResource AppMediumFont}"
                            FontSize="12" Foreground="{StaticResource AppSecondaryTextBrush}" />
             </StackPanel>
         </Grid>
@@ -83,7 +83,7 @@
                         </StackPanel>
                     </Border>
 
-                    <TextBlock Grid.Row="3" Text="运行日志  ·  Fluent.RRA Air v0.2.1" FontFamily="{StaticResource AppMediumFont}" FontSize="12"
+                    <TextBlock Grid.Row="3" Text="运行日志  ·  Fluent.RRA Air v0.2.2" FontFamily="{StaticResource AppMediumFont}" FontSize="12"
                                Foreground="{StaticResource AppSecondaryTextBrush}" />
                     <Border Grid.Row="4" CornerRadius="8" Background="{StaticResource AppLogBackgroundBrush}" BorderBrush="{StaticResource AppLogBorderBrush}" BorderThickness="1" MinHeight="80">
                         <TextBox x:Name="LogBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
@@ -93,7 +93,7 @@
                     </Border>
                 </Grid>
 
-                <!-- Game setup: client maintenance, server conversion and display settings. -->
+                <!-- 一级页面：游戏参数（与胡桃“启动游戏”页一致的“游戏选项 / 注入选项”双页签） -->
                 <Grid x:Name="GameParametersPage" Visibility="Collapsed">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -112,23 +112,36 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
+                        <!-- 参考胡桃：页签与“选择游戏路径”共用同一工具栏行，路径入口不再占用下方卡片高度。 -->
                         <Grid Margin="0,0,0,8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock x:Name="CurrentServerText" Text="当前生效：官服（国服）" VerticalAlignment="Center"
-                                       FontFamily="{StaticResource AppMediumFont}" FontSize="13"
-                                       Foreground="{StaticResource AppSecondaryTextBrush}" TextWrapping="Wrap" />
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <ToggleButton x:Name="BasicParametersTab" Content="游戏选项" IsChecked="True"
+                                              Style="{StaticResource CapsuleTabButtonStyle}" Click="OnParameterTabClick" />
+                                <ToggleButton x:Name="InjectionOptionsTab" Content="注入选项"
+                                              Style="{StaticResource CapsuleTabButtonStyle}" Click="OnParameterTabClick" />
+                            </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                <!-- Kept for existing path binding and tooltip; the visible path entry is the button. -->
+                                <!-- 保留原绑定字段供设置持久化与路径校验使用，但不在卡片内占用可见空间。 -->
                                 <TextBox x:Name="GamePathBox" Visibility="Collapsed" FontFamily="{StaticResource AppMediumFont}" FontSize="13"
-                                         VerticalContentAlignment="Center" IsReadOnly="True" />
+                                         VerticalContentAlignment="Center" LostFocus="OnGamePathChanged" />
+                                <TextBox x:Name="BackupPathBox" Visibility="Collapsed" FontFamily="{StaticResource AppMediumFont}" FontSize="13"
+                                         VerticalContentAlignment="Center" LostFocus="OnBackupPathChanged" />
                                 <Button x:Name="BrowseButton" Style="{StaticResource CapsuleActionButtonStyle}" Height="36" CornerRadius="18"
                                         Padding="16,0" Click="OnBrowseClick">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                         <FontIcon Glyph="&#xE8B7;" FontSize="16" VerticalAlignment="Center" />
                                         <TextBlock Text="选择游戏路径" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold" FontSize="14" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="BrowseBackupButton" Style="{StaticResource CapsuleActionButtonStyle}" Height="36" CornerRadius="18"
+                                        Padding="16,0" Click="OnBrowseBackupClick">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE74E;" FontSize="16" VerticalAlignment="Center" />
+                                        <TextBlock Text="备份与恢复" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold" FontSize="14" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Button>
                             </StackPanel>
@@ -137,164 +150,170 @@
                         <ScrollViewer x:Name="BasicParametersContent" Grid.Row="1"
                                       VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                             <StackPanel Margin="0,4,0,2" Spacing="10">
-                                <!-- First row: left version/maintenance card, right server switch card. -->
+                                <!-- 胡桃式首行左右布局：左侧本地版本与服务端版本卡，右侧服务器切换卡。 -->
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="420" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
+                                <!-- 功能块一：客户端维护。参考胡桃：醒目展示本地/最新版本与安装配置，底部为图标动作栏。 -->
+                                <Border CornerRadius="10" Background="{StaticResource AppCardBrush}" BorderBrush="{StaticResource AppCardBorderBrush}"
+                                        Grid.Column="0" BorderThickness="1" Padding="16,11">
+                                    <StackPanel Spacing="7">
+                                        <Grid ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <!-- 128px 源图直接按 52px 显示，不再放大 32px 小图，也不额外套深色描边容器。 -->
+                                            <Image Source="Assets/Icons/AppIcon128.png" Width="52" Height="52" Stretch="Uniform" VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1" Spacing="0" VerticalAlignment="Center">
+                                                <TextBlock x:Name="LocalVersionText" Text="本地版本：未检测" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold"
+                                                           FontSize="15" Foreground="{StaticResource AppTextBrush}" />
+                                                <TextBlock x:Name="LatestVersionText" Text="最新版本：未检查" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold"
+                                                           FontSize="15" Foreground="{StaticResource AppTextBrush}" />
+                                                <TextBlock x:Name="InstallVersionDetailText" Text="安装配置版本：未检测" FontFamily="{StaticResource AppMediumFont}"
+                                                           FontSize="12" Foreground="{StaticResource AppSecondaryTextBrush}" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                            <Button x:Name="VersionInfoButton" Grid.Column="2" Width="32" Height="32" Padding="0" Background="Transparent"
+                                                    BorderThickness="0" VerticalAlignment="Center" ToolTipService.ToolTip="版本校验详情">
+                                                <FontIcon Glyph="&#xE946;" FontSize="16" Foreground="{StaticResource AppSecondaryTextBrush}" />
+                                            </Button>
+                                        </Grid>
 
-                                    <!-- Maintenance / version card, matched to Fluent.RRA. -->
-                                    <Border CornerRadius="10" Background="{StaticResource AppCardBrush}" BorderBrush="{StaticResource AppCardBorderBrush}"
-                                            Grid.Column="0" BorderThickness="1" Padding="16,11">
-                                        <StackPanel Spacing="7">
-                                            <Grid ColumnSpacing="12">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-                                                <Image Source="Assets/Icons/AppIcon128.png" Width="52" Height="52" Stretch="Uniform" VerticalAlignment="Center" />
-                                                <StackPanel Grid.Column="1" Spacing="0" VerticalAlignment="Center">
-                                                    <TextBlock x:Name="LocalVersionText" Text="本地版本：未检测" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold"
-                                                               FontSize="15" Foreground="{StaticResource AppTextBrush}" />
-                                                    <TextBlock x:Name="LatestVersionText" Text="最新版本：未检查" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold"
-                                                               FontSize="15" Foreground="{StaticResource AppTextBrush}" />
-                                                    <TextBlock x:Name="InstallVersionDetailText" Text="安装配置版本：未检测" FontFamily="{StaticResource AppMediumFont}"
-                                                               FontSize="12" Foreground="{StaticResource AppSecondaryTextBrush}" Margin="0,2,0,0" />
-                                                </StackPanel>
-                                                <Button x:Name="VersionInfoButton" Grid.Column="2" Width="32" Height="32" Padding="0" Background="Transparent"
-                                                        BorderThickness="0" VerticalAlignment="Center" ToolTipService.ToolTip="版本校验详情">
-                                                    <FontIcon Glyph="&#xE946;" FontSize="16" Foreground="{StaticResource AppSecondaryTextBrush}" />
+                                        <Border BorderThickness="0,1,0,0" BorderBrush="{StaticResource AppCardBorderBrush}" Padding="0,6,0,0">
+                                            <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Center">
+                                                <Button x:Name="CheckUpdateButton" Style="{StaticResource IconActionButtonStyle}" Click="OnCheckUpdateClick">
+                                                    <StackPanel Spacing="2">
+                                                        <FontIcon Glyph="&#xE72C;" FontSize="18" HorizontalAlignment="Center" />
+                                                        <TextBlock Text="刷新版本" HorizontalAlignment="Center" />
+                                                    </StackPanel>
                                                 </Button>
-                                            </Grid>
+                                                <Button x:Name="RepairGameButton" Style="{StaticResource IconActionButtonStyle}" Click="OnRepairGameClick">
+                                                    <StackPanel Spacing="2">
+                                                        <FontIcon Glyph="&#xE90F;" FontSize="18" HorizontalAlignment="Center" />
+                                                        <TextBlock Text="修复游戏" HorizontalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button x:Name="UpdateGameButton" Style="{StaticResource IconActionButtonStyle}" Click="OnUpdateGameClick">
+                                                    <StackPanel Spacing="2">
+                                                        <FontIcon Glyph="&#xE898;" FontSize="18" HorizontalAlignment="Center" />
+                                                        <TextBlock Text="更新游戏" HorizontalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button x:Name="PredownloadButton" Style="{StaticResource IconActionButtonStyle}" Click="OnPredownloadClick">
+                                                    <StackPanel Spacing="2">
+                                                        <FontIcon Glyph="&#xE896;" FontSize="18" HorizontalAlignment="Center" />
+                                                        <TextBlock Text="预下载" HorizontalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button x:Name="VerifyGameVersionButton" Style="{StaticResource IconActionButtonStyle}" Click="OnVerifyGameVersionClick">
+                                                    <StackPanel Spacing="2">
+                                                        <FontIcon Glyph="&#xE73E;" FontSize="18" HorizontalAlignment="Center" />
+                                                        <TextBlock Text="本地校验" HorizontalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Button>
+                                                <ProgressRing x:Name="RepairProgress" Width="18" Height="18" IsActive="False" Visibility="Collapsed" VerticalAlignment="Center" />
+                                                <ProgressRing x:Name="UpdateCheckProgress" Width="18" Height="18" IsActive="False" Visibility="Collapsed" VerticalAlignment="Center" />
+                                                <ProgressRing x:Name="VersionCheckProgress" Width="18" Height="18" IsActive="False" Visibility="Collapsed" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Border>
 
-                                            <Border BorderThickness="0,1,0,0" BorderBrush="{StaticResource AppCardBorderBrush}" Padding="0,6,0,0">
-                                                <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Center">
-                                                    <Button x:Name="CheckUpdateButton" Style="{StaticResource IconActionButtonStyle}" Click="OnCheckUpdateClick">
-                                                        <StackPanel Spacing="2">
-                                                            <FontIcon Glyph="&#xE72C;" FontSize="18" HorizontalAlignment="Center" />
-                                                            <TextBlock Text="刷新版本" HorizontalAlignment="Center" />
-                                                        </StackPanel>
-                                                    </Button>
-                                                    <Button x:Name="RepairGameButton" Style="{StaticResource IconActionButtonStyle}" Click="OnRepairGameClick">
-                                                        <StackPanel Spacing="2">
-                                                            <FontIcon Glyph="&#xE90F;" FontSize="18" HorizontalAlignment="Center" />
-                                                            <TextBlock Text="修复游戏" HorizontalAlignment="Center" />
-                                                        </StackPanel>
-                                                    </Button>
-                                                    <Button x:Name="UpdateGameButton" Style="{StaticResource IconActionButtonStyle}" Click="OnUpdateGameClick">
-                                                        <StackPanel Spacing="2">
-                                                            <FontIcon Glyph="&#xE898;" FontSize="18" HorizontalAlignment="Center" />
-                                                            <TextBlock Text="更新游戏" HorizontalAlignment="Center" />
-                                                        </StackPanel>
-                                                    </Button>
-                                                    <Button x:Name="PredownloadButton" Style="{StaticResource IconActionButtonStyle}" Click="OnPredownloadClick">
-                                                        <StackPanel Spacing="2">
-                                                            <FontIcon Glyph="&#xE896;" FontSize="18" HorizontalAlignment="Center" />
-                                                            <TextBlock Text="预下载" HorizontalAlignment="Center" />
-                                                        </StackPanel>
-                                                    </Button>
-                                                    <Button x:Name="VerifyGameVersionButton" Style="{StaticResource IconActionButtonStyle}" Click="OnVerifyGameVersionClick">
-                                                        <StackPanel Spacing="2">
-                                                            <FontIcon Glyph="&#xE73E;" FontSize="18" HorizontalAlignment="Center" />
-                                                            <TextBlock Text="本地校验" HorizontalAlignment="Center" />
-                                                        </StackPanel>
-                                                    </Button>
-                                                    <ProgressRing x:Name="RepairProgress" Width="18" Height="18" IsActive="False" Visibility="Collapsed" VerticalAlignment="Center" />
-                                                    <ProgressRing x:Name="UpdateCheckProgress" Width="18" Height="18" IsActive="False" Visibility="Collapsed" VerticalAlignment="Center" />
-                                                    <ProgressRing x:Name="VersionCheckProgress" Width="18" Height="18" IsActive="False" Visibility="Collapsed" VerticalAlignment="Center" />
-                                                </StackPanel>
-                                            </Border>
-
-                                            <Border x:Name="MaintenanceNoticeBorder" CornerRadius="6" Background="{StaticResource AppNoticeBackgroundBrush}"
-                                                    BorderBrush="{StaticResource AppNoticeBorderBrush}" BorderThickness="1" Padding="8,5" Visibility="Collapsed">
-                                                <TextBlock x:Name="MaintenanceNoticeText" Text="请先退出游戏，并确认已有可用备份。"
-                                                           FontFamily="{StaticResource AppMediumFont}" FontSize="12" Foreground="{StaticResource AppNoticeTextBrush}" TextWrapping="Wrap" />
-                                            </Border>
-                                            <Grid ColumnSpacing="18" Visibility="Collapsed">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock x:Name="VersionStatusText" Text="本地版本尚未校验。选择正确游戏路径后点击“本地校验”或“刷新版本”。"
-                                                           FontFamily="{StaticResource AppMediumFont}" FontSize="12"
-                                                           Foreground="{StaticResource AppTextBrush}" TextWrapping="Wrap" />
-                                                <TextBlock x:Name="OfficialStatusText" Grid.Column="1" Text="官方版本尚未检查。点击“刷新版本”查询官方版本信息。"
-                                                           FontFamily="{StaticResource AppMediumFont}" FontSize="12"
-                                                           Foreground="{StaticResource AppSecondaryTextBrush}" TextWrapping="Wrap" />
-                                            </Grid>
-                                            <TextBlock x:Name="RepairStatusText" Text="尚未扫描游戏文件。"
+                                        <Border x:Name="MaintenanceNoticeBorder" CornerRadius="6" Background="{StaticResource AppNoticeBackgroundBrush}"
+                                                BorderBrush="{StaticResource AppNoticeBorderBrush}" BorderThickness="1" Padding="8,5" Visibility="Collapsed">
+                                            <TextBlock x:Name="MaintenanceNoticeText" Text="请先退出游戏，并确认已有可用备份。"
+                                                       FontFamily="{StaticResource AppMediumFont}" FontSize="12" Foreground="{StaticResource AppNoticeTextBrush}" TextWrapping="Wrap" />
+                                        </Border>
+                                        <!-- 旧详细状态继续供日志/提示按钮使用，不再在版本卡中铺两行文字。 -->
+                                        <Grid ColumnSpacing="18" Visibility="Collapsed">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock x:Name="VersionStatusText" Text="本地版本尚未校验。选择正确游戏路径后点击“本地校验”或“刷新版本”。"
                                                        FontFamily="{StaticResource AppMediumFont}" FontSize="12"
                                                        Foreground="{StaticResource AppTextBrush}" TextWrapping="Wrap" />
-                                        </StackPanel>
-                                    </Border>
+                                            <TextBlock x:Name="OfficialStatusText" Grid.Column="1" Text="官方版本尚未检查。点击“刷新版本”查询官方 main、diff_tags 与预下载分支。"
+                                                       FontFamily="{StaticResource AppMediumFont}" FontSize="12"
+                                                       Foreground="{StaticResource AppSecondaryTextBrush}" TextWrapping="Wrap" />
+                                        </Grid>
+                                        <TextBlock x:Name="RepairStatusText" Text="尚未扫描游戏文件。"
+                                                   FontFamily="{StaticResource AppMediumFont}" FontSize="12"
+                                                   Foreground="{StaticResource AppTextBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
 
-                                    <!-- Server switch card, matched to Fluent.RRA. -->
-                                    <Border CornerRadius="10" Background="{StaticResource AppCardBrush}" BorderBrush="{StaticResource AppCardBorderBrush}"
-                                            Grid.Column="1" BorderThickness="1" Padding="14,9" VerticalAlignment="Top">
-                                        <StackPanel Spacing="8">
-                                            <Grid ColumnSpacing="12">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-                                                <FontIcon Glyph="&#xE774;" FontSize="20" Foreground="{StaticResource AppAccentBrush}"
-                                                          VerticalAlignment="Center" HorizontalAlignment="Center" />
-                                                <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
-                                                    <TextBlock Text="服务器切换" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold" FontSize="15"
-                                                               Foreground="{StaticResource AppAccentBrush}" />
-                                                    <TextBlock x:Name="ServerHintText" Text="切换服务器（官服 / B服 / 国际服）" FontFamily="{StaticResource AppMediumFont}" FontSize="12"
-                                                               Foreground="{StaticResource AppSecondaryTextBrush}" TextWrapping="Wrap" />
-                                                </StackPanel>
-                                                <Button x:Name="ServerConvertButton" Grid.Column="2" Content="转换" MinWidth="80" Height="32" Padding="14,0"
-                                                        Style="{StaticResource CapsuleActionButtonStyle}" IsEnabled="False" VerticalAlignment="Center"
-                                                        Click="OnConvertServerClick" />
-                                                <ComboBox x:Name="ServerCombo" Grid.Column="3" Width="260" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                                          SelectionChanged="OnServerChanged" DisplayMemberPath="Label"
-                                                          FontFamily="{StaticResource AppMediumFont}" FontSize="13">
-                                                    <ComboBox.ItemContainerStyle>
-                                                        <Style TargetType="ComboBoxItem">
-                                                            <Setter Property="IsEnabled" Value="{Binding Enabled}" />
-                                                        </Style>
-                                                    </ComboBox.ItemContainerStyle>
-                                                </ComboBox>
-                                            </Grid>
-                                            <Border x:Name="ServerProfilePanel" CornerRadius="8" Background="{StaticResource AppCardBrush}"
-                                                    BorderBrush="{StaticResource AppCardBorderBrush}" BorderThickness="1" Padding="12,8">
-                                                <Grid ColumnSpacing="10">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <StackPanel Spacing="2" VerticalAlignment="Center">
-                                                        <TextBlock Text="区服转换资料（可选下载）" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold" FontSize="12"
-                                                                   Foreground="{StaticResource AppTextBrush}" />
-                                                        <TextBlock x:Name="ServerProfileStatusText" Text="正在检查云端资料清单…" FontFamily="{StaticResource AppMediumFont}" FontSize="11.5"
-                                                                   Foreground="{StaticResource AppSecondaryTextBrush}" TextWrapping="Wrap" />
-                                                        <TextBlock x:Name="ServerProfileDetailText" Text="官/B 服为轻量切换；国际服是客户端内容转换，仅在版本化差异包可用时开放。" FontFamily="{StaticResource AppMediumFont}" FontSize="11"
-                                                                   Foreground="{StaticResource AppSecondaryTextBrush}" TextWrapping="Wrap" />
-                                                    </StackPanel>
-                                                    <Button x:Name="ServerProfileDownloadButton" Grid.Column="1" Content="下载 / 更新资料" MinWidth="116" Height="30" Padding="12,0"
-                                                            Style="{StaticResource CapsuleActionButtonStyle}" IsEnabled="False" VerticalAlignment="Center"
-                                                            Click="OnDownloadServerProfileClick" />
-                                                    <ProgressBar x:Name="ServerProfileProgress" Grid.Column="2" Width="48" Height="5" IsIndeterminate="True"
-                                                                 Visibility="Collapsed" VerticalAlignment="Center" />
-                                                </Grid>
-                                            </Border>
+                                <!-- 功能块二：服务器切换 -->
+                                <Border CornerRadius="10" Background="{StaticResource AppCardBrush}" BorderBrush="{StaticResource AppCardBorderBrush}"
+                                        Grid.Column="1" BorderThickness="1" Padding="14,9" VerticalAlignment="Top">
+   <StackPanel Spacing="8">
+   <!-- 胡桃式左右排布：左侧仅保留图标、标题与一句用途说明，右侧直接选择渠道。 -->
+   <Grid ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <FontIcon Glyph="&#xE774;" FontSize="20" Foreground="{StaticResource AppAccentBrush}"
+                                                  VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                                            <TextBlock Text="服务器切换" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold" FontSize="15"
+                                                       Foreground="{StaticResource AppAccentBrush}" />
+                                            <TextBlock x:Name="ServerHintText" Text="切换服务器（官服 / B服 / 国际服）" FontFamily="{StaticResource AppMediumFont}" FontSize="12"
+                                                       Foreground="{StaticResource AppSecondaryTextBrush}" TextWrapping="Wrap" />
                                         </StackPanel>
-                                    </Border>
+                                        <Button x:Name="ServerConvertButton" Grid.Column="2" Content="转换" MinWidth="80" Height="32" CornerRadius="16" Padding="14,0" FontSize="14"
+                                                Style="{StaticResource CapsuleActionButtonStyle}" IsEnabled="False" VerticalAlignment="Center"
+                                                Click="OnConvertServerClick" />
+                                        <ComboBox x:Name="ServerCombo" Grid.Column="3" Width="260" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                  HorizontalContentAlignment="Center"
+                                                  SelectionChanged="OnServerChanged" DisplayMemberPath="Label"
+                                                  FontFamily="{StaticResource AppMediumFont}" FontSize="13">
+                                            <ComboBox.ItemContainerStyle>
+                                                <Style TargetType="ComboBoxItem">
+                                                    <Setter Property="IsEnabled" Value="{Binding Enabled}" />
+                                                    <Setter Property="HorizontalContentAlignment" Value="Center" />
+                                                </Style>
+                                            </ComboBox.ItemContainerStyle>
+                                        </ComboBox>
+   </Grid>
+   <!-- 可选下载区：渠道规则与完整 SDK 由云端清单版本化，不把大文件打进客户端。 -->
+   <Border x:Name="ServerProfilePanel" CornerRadius="8" Background="{StaticResource AppCardBrush}"
+           BorderBrush="{StaticResource AppCardBorderBrush}" BorderThickness="1" Padding="12,8">
+   <Grid ColumnSpacing="10">
+   <Grid.ColumnDefinitions>
+   <ColumnDefinition Width="*" />
+   <ColumnDefinition Width="Auto" />
+   <ColumnDefinition Width="Auto" />
+   </Grid.ColumnDefinitions>
+   <StackPanel Spacing="2" VerticalAlignment="Center">
+   <TextBlock Text="区服转换资料（可选下载）" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold" FontSize="12"
+              Foreground="{StaticResource AppTextBrush}" />
+   <TextBlock x:Name="ServerProfileStatusText" Text="正在检查云端资料清单…" FontFamily="{StaticResource AppMediumFont}" FontSize="11.5"
+              Foreground="{StaticResource AppSecondaryTextBrush}" TextWrapping="Wrap" />
+   <TextBlock x:Name="ServerProfileDetailText" Text="官/B 服为轻量切换；国际服是客户端内容转换，仅在版本化差异包可用时开放。" FontFamily="{StaticResource AppMediumFont}" FontSize="11"
+              Foreground="{StaticResource AppSecondaryTextBrush}" TextWrapping="Wrap" />
+   </StackPanel>
+   <Button x:Name="ServerProfileDownloadButton" Grid.Column="1" Content="下载 / 更新资料" MinWidth="0" Height="32" CornerRadius="16" Padding="16,0" FontSize="13"
+           Style="{StaticResource CapsuleActionButtonStyle}" IsEnabled="False" VerticalAlignment="Center"
+           Click="OnDownloadServerProfileClick" />
+   <ProgressBar x:Name="ServerProfileProgress" Grid.Column="2" Width="48" Height="5" IsIndeterminate="True"
+                Visibility="Collapsed" VerticalAlignment="Center" />
+   </Grid>
+   </Border>
+   </StackPanel>
+   </Border>
                                 </Grid>
 
-                                <!-- Resolution and window card, matched to Fluent.RRA. -->
+                                <!-- 功能块三：分辨率与窗口 -->
                                 <Border CornerRadius="10" Background="{StaticResource AppCardBrush}" BorderBrush="{StaticResource AppCardBorderBrush}"
                                         BorderThickness="1" Padding="16,9">
                                     <StackPanel Spacing="6">
                                         <TextBlock Text="分辨率与窗口" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold" FontSize="15"
                                                    Foreground="{StaticResource AppAccentBrush}" />
+                                        <!-- 紧凑横向控制行：窗口模式不再拉满半屏；其余控件按内容宽度排列。 -->
                                         <StackPanel Orientation="Horizontal" Spacing="12">
                                             <StackPanel Spacing="2">
                                                 <TextBlock Text="窗口模式" FontFamily="{StaticResource AppMediumFont}" FontSize="12" Foreground="{StaticResource AppSecondaryTextBrush}" />
@@ -325,8 +344,137 @@
                                 </Border>
                             </StackPanel>
                         </ScrollViewer>
+
+                        <!-- 注入选项：红色免责声明固定在顶部，功能列表在其下滚动 -->
+                        <Grid x:Name="InjectionOptionsContent" Grid.Row="1" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Border CornerRadius="10" Background="{StaticResource AppDangerBackgroundBrush}" BorderBrush="{StaticResource AppDangerBorderBrush}"
+                                    BorderThickness="1" Padding="14,8" Margin="0,4,0,8">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="重要提醒 · 注入功能免责声明" FontFamily="{StaticResource AppBoldFont}" FontWeight="Bold" FontSize="15"
+                                               Foreground="{StaticResource AppDangerTextBrush}" TextWrapping="Wrap" />
+                                    <TextBlock Text="本软件仅用于学习、研究与交流。注入功能会向游戏进程写入高级但危险的功能，使用注入即可能违反《米哈游用户协议》，由此产生的一切后果由使用者自行承担，与本学习交流软件及作者无关。请勿在正式账号、线上竞争环境或未备份的环境中启用。"
+                                               FontFamily="{StaticResource AppMediumFont}" FontSize="12" Foreground="{StaticResource AppDangerTextBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel Margin="0,0,0,4" Spacing="10">
+                                    <Border CornerRadius="10" Background="{StaticResource AppCardBrush}" BorderBrush="{StaticResource AppCardBorderBrush}"
+                                            BorderThickness="1" Padding="14,8">
+                                        <TextBlock Text="Fluent.RRA Air 是轻量启动器，不包含注入功能；以下选项仅作界面预览，均不可用。"
+                                                   FontFamily="{StaticResource AppMediumFont}" FontSize="12" Foreground="{StaticResource AppSecondaryTextBrush}" TextWrapping="Wrap" />
+                                    </Border>
+
+                                    <Border CornerRadius="10" Background="{StaticResource AppCardBrush}" BorderBrush="{StaticResource AppCardBorderBrush}"
+                                            BorderThickness="1" Padding="16,8">
+                                        <Grid ColumnSpacing="20">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <ToggleSwitch IsEnabled="False" x:Name="InjectionMasterToggle" Header="启用注入功能（总开关）"
+                                                          OnContent="启用" OffContent="仅启动游戏" Toggled="OnToggleChanged"
+                                                          FontFamily="{StaticResource AppMediumFont}" FontSize="14" HorizontalAlignment="Left" />
+                                            <TextBlock x:Name="InjectionMasterHint" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                       Text="未启用（Air 不包含注入功能）" TextAlignment="Right" FontFamily="{StaticResource AppMediumFont}" FontSize="12"
+                                                       Foreground="{StaticResource AppSecondaryTextBrush}" TextWrapping="Wrap" />
+                                        </Grid>
+                                    </Border>
+                                    <Border CornerRadius="10" Background="{StaticResource AppCardBrush}" BorderBrush="{StaticResource AppCardBorderBrush}"
+                                            BorderThickness="1" Padding="16,10">
+                                        <StackPanel Spacing="5">
+                                        <Grid ColumnSpacing="24" RowSpacing="4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <StackPanel Spacing="2">
+                                                <ToggleSwitch IsEnabled="False" x:Name="FpsToggle" Header="解锁帧率（30–386）" OnContent="开" OffContent="关" Toggled="OnToggleChanged"
+                                                              FontFamily="{StaticResource AppMediumFont}" FontSize="14" />
+                                                <Grid ColumnSpacing="8" RowSpacing="4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="Auto" />
+                                                        <RowDefinition Height="Auto" />
+                                                    </Grid.RowDefinitions>
+                                                    <TextBlock Text="目标帧率" HorizontalAlignment="Left" FontFamily="{StaticResource AppMediumFont}" FontSize="13"
+                                                               Foreground="{StaticResource AppSecondaryTextBrush}" VerticalAlignment="Center" />
+                                                    <NumberBox IsEnabled="False" x:Name="FpsNumber" Grid.Column="1" Width="152" HorizontalAlignment="Right" Minimum="30" Maximum="386" SmallChange="1" LargeChange="10"
+                                                               ValueChanged="OnNumberChanged" FontFamily="{StaticResource AppMediumFont}" FontSize="13" />
+                                                    <TextBlock Grid.Row="1" Text="档位键 +2/复位" HorizontalAlignment="Left" FontFamily="{StaticResource AppMediumFont}" FontSize="13"
+                                                               Foreground="{StaticResource AppSecondaryTextBrush}" VerticalAlignment="Center" />
+                                                    <ComboBox IsEnabled="False" x:Name="FpsHotkeyCombo" Grid.Row="1" Grid.Column="1" Width="152" HorizontalAlignment="Right" SelectionChanged="OnFpsHotkeyChanged"
+                                                              ToolTipService.ToolTip="快速切换帧率档位：按一次目标帧率 +2 FPS，再按一次恢复原档位；最高 386 FPS。"
+                                                              DisplayMemberPath="Label" FontFamily="{StaticResource AppMediumFont}" FontSize="13" />
+                                                </Grid>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Spacing="2">
+                                                <ToggleSwitch IsEnabled="False" x:Name="FovToggle" Header="调整视野（最大 100）" OnContent="开" OffContent="关" Toggled="OnToggleChanged"
+                                                              FontFamily="{StaticResource AppMediumFont}" FontSize="14" />
+                                                <Grid ColumnSpacing="8">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="视野值" HorizontalAlignment="Left" FontFamily="{StaticResource AppMediumFont}" FontSize="13"
+                                                               Foreground="{StaticResource AppSecondaryTextBrush}" VerticalAlignment="Center" />
+                                                    <NumberBox IsEnabled="False" x:Name="FovNumber" Grid.Column="1" Width="152" HorizontalAlignment="Right" Minimum="30" Maximum="100" SmallChange="1" LargeChange="5"
+                                                               ValueChanged="OnNumberChanged" FontFamily="{StaticResource AppMediumFont}" FontSize="13" />
+                                                </Grid>
+                                            </StackPanel>
+                                            <ToggleSwitch IsEnabled="False" x:Name="FadeToggle" Grid.Row="2" Grid.Column="0" Header="反角色虚化" OnContent="开启" OffContent="关闭" Toggled="OnToggleChanged"
+                                                          FontFamily="{StaticResource AppMediumFont}" FontSize="14" VerticalAlignment="Top" />
+                                            <ToggleSwitch IsEnabled="False" x:Name="MosaicToggle" Grid.Row="1" Grid.Column="0" Header="移除水下马赛克" OnContent="移除" OffContent="保留" Toggled="OnToggleChanged"
+                                                          FontFamily="{StaticResource AppMediumFont}" FontSize="14" />
+                                            <ToggleSwitch IsEnabled="False" x:Name="CatherineToggle" Grid.Row="1" Grid.Column="1" Header="凯瑟琳重定向" OnContent="开" OffContent="关" Toggled="OnToggleChanged"
+                                                          FontFamily="{StaticResource AppMediumFont}" FontSize="14" />
+                                            <ToggleSwitch IsEnabled="False" x:Name="TeamProgressToggle" Grid.Row="1" Grid.Column="2" Header="移除队伍配置进度条" OnContent="移除" OffContent="保留" Toggled="OnToggleChanged"
+                                                          FontFamily="{StaticResource AppMediumFont}" FontSize="14" />
+                                            <StackPanel Grid.Row="0" Grid.Column="2" Spacing="2" VerticalAlignment="Top">
+                                                <ToggleSwitch IsEnabled="False" x:Name="CombineToggle" Header="重定向合成" OnContent="开" OffContent="关" Toggled="OnToggleChanged"
+                                                              FontFamily="{StaticResource AppMediumFont}" FontSize="14" />
+                                                <Grid ColumnSpacing="8">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="合成台快捷键" HorizontalAlignment="Left" FontFamily="{StaticResource AppMediumFont}" FontSize="13"
+                                                               Foreground="{StaticResource AppSecondaryTextBrush}" VerticalAlignment="Center" />
+                                                    <ComboBox IsEnabled="False" x:Name="HotkeyCombo" Grid.Column="1" Width="152" HorizontalAlignment="Right" SelectionChanged="OnHotkeyChanged"
+                                                              DisplayMemberPath="Label" FontFamily="{StaticResource AppMediumFont}" FontSize="13" />
+                                                </Grid>
+                                            </StackPanel>
+                                            <ToggleSwitch IsEnabled="False" x:Name="UltimateAnimationToggle" Grid.Row="2" Grid.Column="1" Header="取消大招动画（镜头特写）" OnContent="开启" OffContent="关闭" Toggled="OnToggleChanged"
+                                                          FontFamily="{StaticResource AppMediumFont}" FontSize="14" VerticalAlignment="Top" />
+                                            <StackPanel x:Name="WonderlandPanel" Grid.Row="2" Grid.Column="2" Spacing="2" Visibility="Collapsed">
+                                                <ToggleSwitch IsEnabled="False" x:Name="WonderlandUnlockToggle" Header="千星奇域解帧（独立开关）" OnContent="开启" OffContent="关闭" Toggled="OnToggleChanged"
+                                                              ToolTipService.ToolTip="仅独立版显示。开启后，在千星奇域受限玩法中仍按目标帧率解锁；关闭后立即恢复原版 60 帧限制。只影响帧率，不复用其它受限功能。"
+                                                              FontFamily="{StaticResource AppMediumFont}" FontSize="14" />
+                                                <TextBlock Text="独立版专属 · 仅千星奇域受限玩法生效 · 关闭回 60 帧" FontFamily="{StaticResource AppMediumFont}" FontSize="12"
+                                                           Foreground="{StaticResource AppSecondaryTextBrush}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Grid>
                     </Grid>
                 </Grid>
+
 
                 <ScrollViewer x:Name="SettingsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="30,20,34,30" Spacing="16">

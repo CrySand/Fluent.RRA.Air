@@ -26,7 +26,7 @@ internal sealed class OfficialMetadataClient : IDisposable
 
     public OfficialMetadataClient()
     {
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("Fluent.RRA.Air/0.2.1 client-profile-converter");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("Fluent.RRA.Air/0.2.2 client-profile-converter");
         http.DefaultRequestHeaders.Accept.ParseAdd("application/json");
     }
 

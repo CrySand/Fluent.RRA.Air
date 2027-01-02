@@ -16,10 +16,12 @@ public sealed class LauncherSettings
     public bool OverrideResolution { get; set; }
     public double Width { get; set; } = 1920;
     public double Height { get; set; } = 1080;
+    public string CachedOfficialVersion { get; set; } = "";
 
     public void Normalize()
     {
         GamePath = (GamePath ?? "").Trim();
+        CachedOfficialVersion = (CachedOfficialVersion ?? "").Trim();
         Width = double.IsFinite(Width) ? Math.Clamp(Width, 320, 7680) : 1920;
         Height = double.IsFinite(Height) ? Math.Clamp(Height, 180, 4320) : 1080;
         WindowMode = Math.Clamp(WindowMode, 0, 4);

@@ -17,7 +17,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
-    <Version>0.2.1</Version>
+    <Version>0.2.2</Version>
     <Product>Fluent.RRA Air</Product>
     <AssemblyTitle>Fluent.RRA Air</AssemblyTitle>
     <DefaultItemExcludes>$(DefaultItemExcludes);AirCore\**;AirHelper\**;AirMetaService\**;tests\**;native\**;docs\**;dist\**</DefaultItemExcludes>

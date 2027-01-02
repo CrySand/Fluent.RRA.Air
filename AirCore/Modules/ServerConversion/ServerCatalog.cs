@@ -7,10 +7,10 @@ public static class ServerCatalog
 {
     public static IReadOnlyList<ServerOption> Options { get; } =
     [
-        new(ServerKind.Auto, "auto", "自动 · 不修改渠道", "自动（保持 config.ini）", true),
-        new(ServerKind.OfficialChina, "cn-official-official", "官服 · Official", "官方服（国服）", true),
-        new(ServerKind.BilibiliChina, "cn-bilibili-default", "B服 · Bilibili", "渠道服（Bilibili）", true),
-        new(ServerKind.Global, "global-official-default", "国际服 · Global", "国际服（Global）", true),
+        new(ServerKind.Auto, "auto", "自动（不修改渠道）", "自动（保持 config.ini）", true),
+        new(ServerKind.OfficialChina, "cn-official-official", "官方服 | Official | Official", "官方服（国服）", true),
+        new(ServerKind.BilibiliChina, "cn-bilibili-default", "渠道服 | Bili | Default", "渠道服（Bilibili）", true),
+        new(ServerKind.Global, "global-official-default", "国际服 | Official | Default", "国际服（Global）", true),
     ];
 
     public static ServerOption Get(ServerKind kind) =>

@@ -2,7 +2,7 @@ namespace Fluent.RRA.Air.Core.Models;
 
 public static class AirVersion
 {
-    public const string Current = "0.2.1";
+    public const string Current = "0.2.2";
 }
 
 public enum ServerKind

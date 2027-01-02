@@ -65,7 +65,7 @@ internal static class Program
         Directory.CreateDirectory(root);
         try
         {
-            Equal("0.2.1", AirVersion.Current, "AirVersion.Current is 0.2.1");
+            Equal("0.2.2", AirVersion.Current, "AirVersion.Current is 0.2.2");
             TestDisplay();
             TestSettings(root);
             TestInstallation(root);
